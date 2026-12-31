@@ -7,7 +7,7 @@ The classics, free and open, on an ink-like screen in a case you make yourself.
 Quire is an e-reader that lives in your browser, on a phone or a computer. There is nothing to sign up for. Your books,
 your place, your highlights and your case stay in your browser and are never sent anywhere.
 
-- **276 classics to read**, from *Alice’s Adventures in Wonderland* to *Walden*. Search them, or browse by genre.
+- **285 classics to read**, from *Alice’s Adventures in Wonderland* to *Walden*. Search them, or browse by genre.
 - **Your own books**, as EPUB files.
 - **A screen that behaves like ink.** Pages change in steps, leave a faint ghost, and flash now and then to clear it. A front light has brightness and warmth.
 - **A roller to turn pages.** One stroke is one page. Pull fast and more go by. Taps, swipes and arrow keys work too.
@@ -48,7 +48,7 @@ The classics are [Project Gutenberg](https://www.gutenberg.org)'s own files, unc
 came without it).
 Thank you to the volunteers who made them. Quire is not connected with or endorsed by Project Gutenberg.
 
-- Only books whose credited authors, translators and illustrators all died in 1955 or earlier are here, so they are out of
+- Only books whose credited authors, translators and illustrators all died in 1956 or earlier are here, so they are out of
   copyright in the US and in places that count 70 years from an author's death. **Some countries count longer.** If you
   are not sure, check the rules where you live.
 - Sharing the files for free is fine. **Charging for them is not**, without Project Gutenberg's permission.

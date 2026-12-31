@@ -12,7 +12,7 @@ const plain = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g,
 export const bookId = (b: { title: string; author: string }) => `${plain(b.title)}-${plain(b.author)}`.replace(/ /g, '-');
 export const classicId = (n: number) => `pg-${n}`;
 /** How many classics there are, so the shelf can say so without loading the list. A test keeps it right. */
-export const COUNT = 276;
+export const COUNT = 285;
 
 /** What a shelf starts with. The guide is always there. The classic is put on a new shelf once, and after that is like any book you add, so it can be removed. */
 export const GUIDE = { id: 'guide.epub', file: '/guide.epub', art: '', title: 'Getting to Know Quire', author: 'Read this first' };

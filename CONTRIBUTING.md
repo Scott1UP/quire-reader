@@ -20,7 +20,7 @@ npx playwright install chromium   # the first time only
 npm run test:browser
 ```
 
-**Suggesting a book.** It has to be on Project Gutenberg, and everyone credited on it has to have died in 1955 or earlier.
+**Suggesting a book.** It has to be on Project Gutenberg, and everyone credited on it has to have died in 1956 or earlier.
 Add its title and author to `tools/classics.txt`. The top of `tools/classics.py` explains how to fetch it. Don't change
 the files themselves.
 
