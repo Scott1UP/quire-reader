@@ -7,7 +7,7 @@ import { keepWith, nearest, partIn, wordsIn, type Stretch } from './choose.ts';
 import { resolve } from './epub.ts';
 import { contrast, markColors, screenColors, toInk } from './light.ts';
 import { flow, pageAt, pagesOf, pageWith, through } from './paging.ts';
-import { bookId, buildShelf, findClassics, type Classic } from './shelf.ts';
+import { bookId, buildShelf, classicId, COUNT, findClassics, STARTER, type Classic } from './shelf.ts';
 import { seen, Stroke, wheel, WIDE } from './roller.ts';
 import { notched, snap } from './snap.ts';
 import { readSize, SIZE } from './store.ts';
@@ -28,7 +28,7 @@ test('a classic is found by any of its words', () => {
 });
 test('every classic has its file, and every file its place in the list', () => {
   const files = readdirSync(new URL('../../public/books', import.meta.url)).sort(), listed = classics.map((c) => `${c.n}.epub`).sort();
-  assert.deepEqual(files, listed); assert.equal(new Set(classics.map((c) => c.n)).size, classics.length); assert.ok(classics.every((c) => c.title && c.author));
+  assert.deepEqual(files, listed); assert.equal(COUNT, classics.length); assert.ok(classics.some((c) => classicId(c.n) === STARTER.id && c.title === STARTER.title && c.author === STARTER.author)); assert.equal(new Set(classics.map((c) => c.n)).size, classics.length); assert.ok(classics.every((c) => c.title && c.author));
 });
 test('lists split into pages without losing anything', () => {
   for (const [n, a, b] of [[0, 4, 6], [3, 4, 6], [25, 4, 6], [5, 0, 0]]) { const p = pagesOf(n, a, b); assert.equal(p[0].from, 0); assert.equal(p.at(-1)!.to, n); p.slice(1).forEach((q, i) => assert.equal(q.from, p[i].to)); }

@@ -4,7 +4,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Tabs } from '@base-ui/react/tabs';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRoller } from './Case.tsx';
-import { Icon } from './controls.tsx';
+import { Icon } from './icons.tsx';
 import { holds, keepWith, nearest, onChoose, partIn, starts, unite, type Piece, type Stretch } from './choose.ts';
 import type { Book } from './epub.ts';
 import { Leaf } from './leaf.ts';

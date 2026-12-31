@@ -30,8 +30,10 @@ export const savePlaces = (p: Record<string, Place>) => put('places', p);
 export const loadMarks = (id: string) => get<Mark[]>(`marks:${id}`, []).map((m) => ({ ...m, end: m.end ?? m.ch })).filter((m, i, all) => all.findIndex((o) => o.ch === m.ch && o.from === m.from && o.to === m.to) === i);
 export const saveMarks = (id: string, m: Mark[]) => put(`marks:${id}`, m);
 /** Which classic the shelf was given to start with. */
-export const startedWith = () => get<unknown>('started', 0);
-export const setStarted = (n: number) => put('started', n);
+export const startedWith = () => get<unknown>('started', '');
+export const setStarted = (id: string) => put('started', id);
+/** How the reader looks, for the page to show before the app has loaded. */
+export const saveShell = (s: unknown) => put('shell', s);
 export const forget = (key: string) => { try { localStorage.removeItem(`quire:${key}`); } catch { /* storage is off */ } };
 
 /** What the library shows of a book. Its text is read only when the book is opened. */

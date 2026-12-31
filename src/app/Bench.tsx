@@ -6,7 +6,8 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CLOTHS, CORNER, EDGE, NAME, patternOf, PATTERNS, PLACES, ROLLERS, shuffle, type CaseStyle } from './case.ts';
-import { Choice, Icon, Notched } from './controls.tsx';
+import { Choice, Notched } from './controls.tsx';
+import { Icon } from './icons.tsx';
 import { notched } from './snap.ts';
 
 const TABS = ['Color', 'Pattern', 'Roller', 'Shape', 'Name'] as const;

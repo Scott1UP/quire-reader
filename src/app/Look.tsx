@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Choice, Lines, Notched } from './controls.tsx';
+import { Choice, Notched } from './controls.tsx';
+import { Lines } from './icons.tsx';
 import { notched } from './snap.ts';
 import { SIZE, type Settings } from './store.ts';
 

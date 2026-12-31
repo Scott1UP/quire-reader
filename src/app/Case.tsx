@@ -1,5 +1,5 @@
 // The device: a case you can make your own, the screen, and a roller under your thumb that turns pages.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { caseVars, type CaseStyle } from './case.ts';
 import { NOTCH, Stroke, TALL, wheel, WIDE } from './roller.ts';
 
@@ -20,6 +20,7 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
   const el = useRef<HTMLDivElement>(null), dark = useRef<SVGPathElement>(null), light = useRef<SVGPathElement>(null), turnedBy = useRef(0);
   const draw = useRef(() => {}); draw.current = () => { const [d, l] = wheel(kind, turnedBy.current); dark.current!.setAttribute('d', d); light.current!.setAttribute('d', l); };
   useLayoutEffect(() => draw.current(), [kind]);
+  const still = useMemo(() => wheel(kind, 0), [kind]);
   useEffect(() => {
     const e = el.current!, upright = matchMedia('(orientation: landscape) and (max-height: 500px)');
     let held = -1, last = 0, first = 0, turned = false, frame = 0, rolledAt = -1e4, firstAcross = 0, wait = 0, stroke = new Stroke(0, 0);
@@ -57,7 +58,7 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
         <linearGradient id="sunk" x2="0" y2="1"><stop offset="0" stopOpacity=".5" /><stop offset=".22" stopOpacity="0" /><stop offset=".86" stopOpacity="0" /><stop offset="1" stopOpacity=".22" /></linearGradient>
       </defs>
       <rect className="rim" x="-2.5" y="-1.75" width={WIDE + 5} height={TALL + 5} rx="4" /><rect className="well" x="-2.5" y="-2.5" width={WIDE + 5} height={TALL + 5} rx="4" />
-      <g className="drum" clipPath="url(#wheel)"><rect className="grip" width={WIDE} height={TALL} /><path className="dark" ref={dark} /><path className="light" ref={light} /><rect width={WIDE} height={TALL} fill="url(#round)" /><rect width={WIDE} height={TALL} fill="url(#sunk)" /><rect className="shade" width={WIDE} height={TALL} /></g>
+      <g className="drum" clipPath="url(#wheel)"><rect className="grip" width={WIDE} height={TALL} /><path className="dark" ref={dark} d={still[0]} /><path className="light" ref={light} d={still[1]} /><rect width={WIDE} height={TALL} fill="url(#round)" /><rect width={WIDE} height={TALL} fill="url(#sunk)" /><rect className="shade" width={WIDE} height={TALL} /></g>
     </svg>
   </div>;
 }

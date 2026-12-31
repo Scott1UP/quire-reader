@@ -2,7 +2,7 @@
 import { Button } from '@base-ui/react/button';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useRoller } from './Case.tsx';
-import { Icon } from './controls.tsx';
+import { Icon } from './icons.tsx';
 import { pageWith, pagesOf } from './paging.ts';
 import { FAR, flick } from './taps.ts';
 

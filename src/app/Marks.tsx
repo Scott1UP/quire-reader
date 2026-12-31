@@ -3,7 +3,7 @@
 import { Button } from '@base-ui/react/button';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { starts } from './choose.ts';
-import { Icon } from './controls.tsx';
+import { Icon } from './icons.tsx';
 import { Sheets } from './Paged.tsx';
 import { flow, pageAt } from './paging.ts';
 import type { Mark } from './store.ts';
