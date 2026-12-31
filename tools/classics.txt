@@ -1,0 +1,302 @@
+# Science fiction
+The Time Machine|Wells
+The War of the Worlds|Wells
+The Invisible Man|Wells
+The Island of Doctor Moreau|Wells
+The First Men in the Moon|Wells
+The Food of the Gods|Wells
+When the Sleeper Wakes|Wells
+In the Days of the Comet|Wells
+The War in the Air|Wells
+The World Set Free|Wells
+A Modern Utopia|Wells
+Men Like Gods|Wells
+Tales of Space and Time|Wells
+Twenty Thousand Leagues under the Sea|Verne
+A Journey to the Centre of the Earth|Verne
+From the Earth to the Moon|Verne
+The Mysterious Island|Verne
+Off on a Comet|Verne
+Five Weeks in a Balloon|Verne
+The Master of the World|Verne
+Robur the Conqueror|Verne
+Frankenstein|Shelley
+The Last Man|Shelley
+Flatland|Abbott
+Erewhon|Butler
+Looking Backward|Bellamy
+News from Nowhere|Morris
+The Coming Race|Lytton
+Herland|Gilman
+The Lost World|Doyle
+The Poison Belt|Doyle
+The Iron Heel|London
+The Scarlet Plague|London
+The Star Rover|London
+Before Adam|London
+A Connecticut Yankee in King Arthur's Court|Twain
+A Princess of Mars|Burroughs
+The Gods of Mars|Burroughs
+Warlord of Mars|Burroughs
+Thuvia, Maid of Mars|Burroughs
+The Chessmen of Mars|Burroughs
+At the Earth's Core|Burroughs
+Pellucidar|Burroughs
+The Land That Time Forgot|Burroughs
+The People That Time Forgot|Burroughs
+Out of Time's Abyss|Burroughs
+A Voyage to Arcturus|Lindsay
+The Moon Pool|Merritt
+The Metal Monster|Merritt
+Edison's Conquest of Mars|Serviss
+A Columbus of Space|Serviss
+The Second Deluge|Serviss
+A Martian Odyssey|Weinbaum
+The House on the Borderland|Hodgson
+The Night Land|Hodgson
+The Crystal Age|Hudson
+Across the Zodiac|Greg
+Caesar's Column|Donnelly
+A Journey in Other Worlds|Astor
+The Purple Cloud|Shiel
+With the Night Mail|Kipling
+The Machine to Kill|Leroux
+# Crime and mystery
+The Adventures of Sherlock Holmes|Doyle
+The Memoirs of Sherlock Holmes|Doyle
+The Return of Sherlock Holmes|Doyle
+The Hound of the Baskervilles|Doyle
+A Study in Scarlet|Doyle
+The Sign of the Four|Doyle
+The Valley of Fear|Doyle
+The Moonstone|Collins
+The Woman in White|Collins
+The Innocence of Father Brown|Chesterton
+The Wisdom of Father Brown|Chesterton
+The Man Who Was Thursday|Chesterton
+The Thirty-Nine Steps|Buchan
+Greenmantle|Buchan
+The Secret Agent|Conrad
+The Mystery of the Yellow Room|Leroux
+The Extraordinary Adventures of Arsène Lupin|Leblanc
+The Red Thumb Mark|Freeman
+Trent's Last Case|Bentley
+The Leavenworth Case|Green
+The Riddle of the Sands|Childers
+Raffles|Hornung
+The Amateur Cracksman|Hornung
+# Ghosts and horror
+Dracula|Stoker
+The Lair of the White Worm|Stoker
+The Strange Case of Dr. Jekyll and Mr. Hyde|Stevenson
+The Picture of Dorian Gray|Wilde
+The Turn of the Screw|James
+Carmilla|Le Fanu
+Uncle Silas|Le Fanu
+Ghost Stories of an Antiquary|James
+The King in Yellow|Chambers
+The Willows|Blackwood
+The Great God Pan|Machen
+The Yellow Wallpaper|Gilman
+The Phantom of the Opera|Leroux
+The Castle of Otranto|Walpole
+Northanger Abbey|Austen
+The Legend of Sleepy Hollow|Irving
+The Works of Edgar Allan Poe|Poe
+The Fall of the House of Usher|Poe
+Carnacki, the Ghost Finder|Hodgson
+The Dunwich Horror|Lovecraft
+The Shunned House|Lovecraft
+# Adventure
+Treasure Island|Stevenson
+Kidnapped|Stevenson
+King Solomon's Mines|Haggard
+She|Haggard
+Allan Quatermain|Haggard
+Around the World in Eighty Days|Verne
+The Count of Monte Cristo|Dumas
+The Three Musketeers|Dumas
+The Prisoner of Zenda|Hope
+The Scarlet Pimpernel|Orczy
+Tarzan of the Apes|Burroughs
+The Return of Tarzan|Burroughs
+The Call of the Wild|London
+White Fang|London
+The Sea-Wolf|London
+Martin Eden|London
+Robin Hood|Pyle
+The Merry Adventures of Robin Hood|Pyle
+The Life and Adventures of Robinson Crusoe|Defoe
+Gulliver's Travels|Swift
+Ivanhoe|Scott
+The Last of the Mohicans|Cooper
+Kim|Kipling
+Captain Blood|Sabatini
+Scaramouche|Sabatini
+Riders of the Purple Sage|Grey
+The Virginian|Wister
+Moby Dick|Melville
+Typee|Melville
+The Worm Ouroboros|Eddison
+The Well at the World's End|Morris
+Phantastes|MacDonald
+Lilith|MacDonald
+# For children
+Alice's Adventures in Wonderland|Carroll
+Through the Looking-Glass|Carroll
+The Wind in the Willows|Grahame
+The Secret Garden|Burnett
+A Little Princess|Burnett
+Little Women|Alcott
+Little Men|Alcott
+Anne of Green Gables|Montgomery
+Anne of Avonlea|Montgomery
+The Wonderful Wizard of Oz|Baum
+The Marvelous Land of Oz|Baum
+Ozma of Oz|Baum
+The Jungle Book|Kipling
+The Second Jungle Book|Kipling
+Just So Stories|Kipling
+The Railway Children|Nesbit
+Five Children and It|Nesbit
+The Phoenix and the Carpet|Nesbit
+The Story of the Amulet|Nesbit
+Black Beauty|Sewell
+Heidi|Spyri
+The Princess and the Goblin|MacDonald
+At the Back of the North Wind|MacDonald
+The Adventures of Tom Sawyer|Twain
+The Prince and the Pauper|Twain
+Grimms' Fairy Tales|Grimm
+The Happy Prince|Wilde
+Pollyanna|Porter
+Rebecca of Sunnybrook Farm|Wiggin
+The Velveteen Rabbit|Bianco
+# Novels
+Pride and Prejudice|Austen
+Emma|Austen
+Persuasion|Austen
+Sense and Sensibility|Austen
+Mansfield Park|Austen
+Jane Eyre: An Autobiography|Brontë
+Villette|Brontë
+Wuthering Heights|Brontë
+The Tenant of Wildfell Hall|Brontë
+Great Expectations|Dickens
+A Tale of Two Cities|Dickens
+A Christmas Carol|Dickens
+Oliver Twist|Dickens
+David Copperfield|Dickens
+Bleak House|Dickens
+Hard Times|Dickens
+Little Dorrit|Dickens
+Middlemarch|Eliot
+Silas Marner|Eliot
+The Mill on the Floss|Eliot
+Tess of the d'Urbervilles|Hardy
+Far from the Madding Crowd|Hardy
+Jude the Obscure|Hardy
+The Return of the Native|Hardy
+The Mayor of Casterbridge|Hardy
+Vanity Fair|Thackeray
+North and South|Gaskell
+Cranford|Gaskell
+Barchester Towers|Trollope
+The Way We Live Now|Trollope
+Adventures of Huckleberry Finn|Twain
+The Scarlet Letter|Hawthorne
+The House of the Seven Gables|Hawthorne
+Bartleby, the Scrivener|Melville
+Billy Budd|Melville
+The Portrait of a Lady|James
+Washington Square|James
+Daisy Miller|James
+The Age of Innocence|Wharton
+Ethan Frome|Wharton
+The House of Mirth|Wharton
+The Awakening|Chopin
+My Ántonia|Cather
+O Pioneers!|Cather
+The Great Gatsby|Fitzgerald
+This Side of Paradise|Fitzgerald
+The Beautiful and Damned|Fitzgerald
+Main Street|Lewis
+Babbitt|Lewis
+Sister Carrie|Dreiser
+The Red Badge of Courage|Crane
+Winesburg, Ohio|Anderson
+Heart of Darkness|Conrad
+Lord Jim|Conrad
+Nostromo|Conrad
+Dubliners|Joyce
+A Portrait of the Artist as a Young Man|Joyce
+Ulysses|Joyce
+Mrs. Dalloway|Woolf
+To the Lighthouse|Woolf
+Jacob's Room|Woolf
+Sons and Lovers|Lawrence
+Women in Love|Lawrence
+The Good Soldier|Ford
+Three Men in a Boat|Jerome
+The Diary of a Nobody|Grossmith
+The Way of All Flesh|Butler
+Crime and Punishment|Dostoyevsky
+The Brothers Karamazov|Dostoyevsky
+The Idiot|Dostoyevsky
+Notes from the Underground|Dostoyevsky
+Anna Karenina|Tolstoy
+War and Peace|Tolstoy
+The Death of Ivan Ilyich|Tolstoy
+Fathers and Children|Turgenev
+Dead Souls|Gogol
+Madame Bovary|Flaubert
+Les Misérables|Hugo
+Notre-Dame de Paris|Hugo
+Candide|Voltaire
+Germinal|Zola
+Don Quixote|Cervantes
+The Sorrows of Young Werther|Goethe
+# Ideas, plays and poems
+The Importance of Being Earnest|Wilde
+Hamlet|Shakespeare
+Macbeth|Shakespeare
+Romeo and Juliet|Shakespeare
+A Midsummer Night's Dream|Shakespeare
+The Tempest|Shakespeare
+King Lear|Shakespeare
+Othello|Shakespeare
+Shakespeare's Sonnets|Shakespeare
+Pygmalion|Shaw
+A Doll's House|Ibsen
+Faust|Goethe
+The Odyssey|Homer
+The Iliad|Homer
+The Aeneid|Virgil
+The Divine Comedy|Dante
+Paradise Lost|Milton
+Beowulf|Beowulf
+Leaves of Grass|Whitman
+Poems by Emily Dickinson, Three Series, Complete|Dickinson
+Songs of Innocence and of Experience|Blake
+The Waste Land|Eliot
+The Prophet|Gibran
+Meditations|Marcus Aurelius
+The Republic|Plato
+Symposium|Plato
+Apology|Plato
+The Prince|Machiavelli
+Utopia|More
+Beyond Good and Evil|Nietzsche
+Thus Spake Zarathustra|Nietzsche
+Walden|Thoreau
+Essays|Emerson
+Leviathan|Hobbes
+The Social Contract|Rousseau
+On Liberty|Mill
+A Vindication of the Rights of Woman|Wollstonecraft
+The Communist Manifesto|Marx
+On the Origin of Species|Darwin
+The Interpretation of Dreams|Freud
+Narrative of the Life of Frederick Douglass|Douglass
+Up from Slavery|Washington
+Autobiography of Benjamin Franklin|Franklin

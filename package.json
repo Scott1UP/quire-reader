@@ -1,0 +1,35 @@
+{
+  "name": "quire-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The classics, free and open, on an ink-like screen in a case you make yourself.",
+  "license": "MIT",
+  "repository": "github:Scott1UP/quire-reader",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4391",
+    "check": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:browser": "node tools/touch.cjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.12",
+    "@base-ui/react": "^1.10.0",
+    "astro": "^7.5.7",
+    "pixelarticons": "^2.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2"
+  }
+}
