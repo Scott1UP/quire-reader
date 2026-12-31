@@ -4,7 +4,7 @@ import { Case } from './Case.tsx';
 import type { CaseStyle } from './case.ts';
 import type { Book } from './epub.ts';
 import { Icon } from './icons.tsx';
-import { later } from './later.tsx';
+import { later, piece } from './later.tsx';
 import { markColors } from './light.ts';
 import { Paged } from './Paged.tsx';
 import { colorsOf, shellOf } from './shell.ts';
@@ -15,7 +15,7 @@ import { dropBook, forget, listing, loadBook, loadList, loadPicture, loadPlaces,
 
 // only the shelf loads with the page. The rest comes just after it, so it is there by the time you ask.
 const Reader = later(async () => (await import('./Reader.tsx')).Reader), Classics = later(async () => (await import('./Classics.tsx')).Classics), Look = later(async () => (await import('./Look.tsx')).Look), Bench = later(async () => (await import('./Bench.tsx')).Bench);
-const epub = () => import('./epub.ts');
+const epub = piece(() => import('./epub.ts'));
 const NOT_HERE = 'The book didn’t arrive. Check your connection and try again.';
 type View = { at: 'shelf' } | { at: 'book'; id: string } | { at: 'classics' } | { at: 'look' } | { at: 'case' };
 
