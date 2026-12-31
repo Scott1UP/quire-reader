@@ -3,6 +3,7 @@ import App from '../app/App.tsx';
 import { shellOf } from '../app/shell.ts';
 import { Shell } from '../app/Shell.tsx';
 import { DEFAULTS } from '../app/store.ts';
+import { LAUNCH } from '../app/launch.ts';
 import { TAB } from '../app/mark.ts';
 import '../app/styles.css';
 
@@ -36,6 +37,9 @@ const url = new URL('/', Astro.site).href, image = new URL('/og.jpg', Astro.site
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/app.webmanifest" />
     <meta name="apple-mobile-web-app-title" content={title} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    {LAUNCH.map((l) => <link rel="apple-touch-startup-image" href={l.file} media={l.media} />)}
     <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin />
   </head>

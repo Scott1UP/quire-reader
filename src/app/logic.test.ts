@@ -9,6 +9,7 @@ import { contrast, markColors, screenColors, toInk } from './light.ts';
 import { flow, pageAt, pagesOf, pageWith, through } from './paging.ts';
 import { bookId, buildShelf, classicId, COUNT, findClassics, STARTER, type Classic } from './shelf.ts';
 import { seen, Stroke, wheel, WIDE } from './roller.ts';
+import { LAUNCH } from './launch.ts';
 import { notched, snap } from './snap.ts';
 import { readSize, SIZE } from './store.ts';
 import { openZip } from './zip.ts';
@@ -92,4 +93,17 @@ test('a highlight can be read, whatever the color of the roller and the light', 
     const page = screenColors({ light, warmth, black, room }), { mark, on } = markColors(grip, page); assert.ok(on === page.ink || on === page.paper); assert.ok(contrast(mark, on) >= Math.min(4.5, contrast(page.paper, page.ink) * .58), `${grip} ${room} ${black} ${light} ${warmth}: ${contrast(mark, on)}`); assert.notEqual(mark, page.paper);
   }
   const day = screenColors({ light: 24, warmth: 0, black: false, room: 'day' }); for (const dark of ['#000000', '#222625', '#1f2f66']) { const m = markColors(dark, day); assert.ok(contrast(m.mark, '#000000') > contrast(dark, '#000000'), dark); assert.equal(m.on, day.paper); } assert.equal(markColors('#f7b7d2', day).on, day.ink);
+});
+
+/** The width and height of a PNG or JPEG, read from the file. */
+function sizeOf(path: string): string {
+  const f = readFileSync(new URL(`../../public${path}`, import.meta.url)); if (f.readUInt32BE(0) === 0x89504e47) return `${f.readUInt32BE(16)}x${f.readUInt32BE(20)}`;
+  for (let i = 2; i < f.length; i += 2 + f.readUInt16BE(i + 2)) if (f[i + 1] >= 0xc0 && f[i + 1] <= 0xc2) return `${f.readUInt16BE(i + 7)}x${f.readUInt16BE(i + 5)}`;
+  return '';
+}
+test('every iPhone and iPad has a launch image of exactly its size', () => { for (const l of LAUNCH) assert.equal(sizeOf(l.file), `${l.width * l.dots}x${l.height * l.dots}`); assert.equal(new Set(LAUNCH.map((l) => l.media)).size, LAUNCH.length); });
+test('the pictures and icons for installing are the size the manifest says', () => {
+  const m: { icons: { src: string; sizes: string }[]; screenshots: { src: string; sizes: string; form_factor: string; label: string }[] } = JSON.parse(readFileSync(new URL('../../public/app.webmanifest', import.meta.url), 'utf8'));
+  for (const i of [...m.icons, ...m.screenshots]) assert.equal(sizeOf(i.src), i.sizes, i.src);
+  for (const kind of ['narrow', 'wide']) { const all = m.screenshots.filter((s) => s.form_factor === kind); assert.ok(all.length > 1 && all.every((s) => s.label)); assert.equal(new Set(all.map((s) => s.sizes)).size, 1); const [w, h] = all[0].sizes.split('x').map(Number); assert.ok(Math.max(w, h) / Math.min(w, h) <= 2.3); }
 });

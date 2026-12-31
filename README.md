@@ -12,7 +12,7 @@ your place, your highlights and your case stay in your browser and are never sen
 - **A screen that behaves like ink.** Pages change in steps, leave a faint ghost, and flash now and then to clear it. A front light has brightness and warmth.
 - **A roller to turn pages.** One stroke is one page. Pull fast and more go by. Taps, swipes and arrow keys work too.
 - **Highlights** that run on across pages and chapters.
-- **Works without a connection** after your first visit, with every book you have added.
+- **Works without a connection** after your first visit, with every book you have added. Add it to your home screen and it opens like an app.
 - **A case that is yours**: any color, a pattern or a photo, with your name stamped on it.
 
 ## Run it

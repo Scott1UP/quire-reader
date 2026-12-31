@@ -81,7 +81,7 @@ export function Case({ look, picture, away, home, screen, children }: { look: Ca
     return () => { removeEventListener('keydown', key); removeEventListener('keyup', lift); d.removeEventListener('wheel', wheel); clearTimeout(idle); };
   }, []);
   // held away, it takes the room the bench leaves above itself
-  useLayoutEffect(() => { if (!away) return; const fit = () => { const d = device.current!, bench = innerHeight <= 620 ? 318 : 368; d.style.setProperty('--away', String(Math.max(.3, Math.min(.62, (innerHeight - bench - 30) / d.offsetHeight)))); }; fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit); }, [away]);
+  useLayoutEffect(() => { if (!away) return; const fit = () => { const d = device.current!, bench = innerHeight <= 620 ? 318 : 368; d.style.setProperty('--away', String(Math.max(.3, Math.min(.62, (innerHeight - bench - 30 - (parseFloat(getComputedStyle(d).scrollMarginTop) || 0)) / d.offsetHeight)))); }; fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit); }, [away]);
   return (
     <main className="device" data-away={away || undefined} data-pattern={look.pattern} style={caseVars(look, picture) as React.CSSProperties} ref={device}>
       <div className="screen" ref={screen} inert={away}><Rolling.Provider value={hands}>{children}</Rolling.Provider><div className="grain" aria-hidden="true" /></div>
