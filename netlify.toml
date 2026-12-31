@@ -6,8 +6,25 @@
   NODE_VERSION = "22"
   ASTRO_TELEMETRY_DISABLED = "1"
 
+# Books and typefaces never change. If one ever does, give it a new name.
+[[headers]]
+  for = "/books/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Astro puts a hash of the content in these names, so a browser never needs to ask for one again.
 [[headers]]
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Netlify doesn't know this kind of file, and it is what makes Quire an app.
+[[headers]]
+  for = "/app.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

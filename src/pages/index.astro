@@ -1,5 +1,9 @@
 ---
 import App from '../app/App.tsx';
+import { shellOf } from '../app/shell.ts';
+import { Shell } from '../app/Shell.tsx';
+import { DEFAULTS } from '../app/store.ts';
+import { LAUNCH } from '../app/launch.ts';
 import { TAB } from '../app/mark.ts';
 import '../app/styles.css';
 
@@ -33,10 +37,29 @@ const url = new URL('/', Astro.site).href, image = new URL('/og.jpg', Astro.site
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/app.webmanifest" />
     <meta name="apple-mobile-web-app-title" content={title} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    {LAUNCH.map((l) => <link rel="apple-touch-startup-image" href={l.file} media={l.media} />)}
     <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <App client:only="react" />
+    <App client:only="react"><Shell slot="fallback" /></App>
+    <script is:inline define:vars={{ fresh: shellOf(DEFAULTS) }}>
+      // the reader is on the page already. Before it is first seen, give it the case and the light it had when you left.
+      const read = (key) => { try { return JSON.parse(localStorage.getItem(`quire:${key}`)); } catch { return null; } };
+      const root = document.documentElement.style, device = document.querySelector('.device'), dress = (s) => {
+        const night = matchMedia('(prefers-color-scheme: dark)').matches, { paper, ink } = night ? s.night : s.day, chin = device.querySelector('.chin');
+        const around = matchMedia('(max-width: 599px), (max-height: 500px)').matches ? s.vars['--case'] : night ? '#101312' : '#d5dad7';
+        for (const name in s.vars) device.style.setProperty(name, s.vars[name]);
+        if (s.pattern === 'picture') device.style.setProperty('--pattern', `url("${read('case-picture') ?? ''}") center / cover`);
+        device.dataset.pattern = s.pattern; chin.dataset.place = s.place; s.ridges.forEach((d, i) => device.querySelector(i ? '.light' : '.dark').setAttribute('d', d));
+        if (s.name) chin.append(Object.assign(document.createElement('span'), { className: 'stamp', textContent: s.name }));
+        root.setProperty('--paper', paper); root.setProperty('--ink', ink); root.setProperty('--around', around); document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = around; });
+      };
+      try { dress(read('shell') ?? fresh); } catch { dress(fresh); }
+      if (history.state?.at && history.state.at !== 'shelf') device.querySelector('.bar').remove(); // you left it somewhere else
+    </script>
     <noscript><p style="padding: 24px">Quire needs JavaScript.</p></noscript>
   </body>
 </html>

@@ -1,16 +1,26 @@
 {
   "name": "Quire",
   "short_name": "Quire",
-  "description": "The classics, free and open, on an ink-like screen",
+  "description": "The classics, free and open, on an ink-like screen in a case you make yourself.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b4a37",
   "theme_color": "#0b4a37",
+  "lang": "en",
+  "categories": ["books"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screens/shelf.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Your books, with how far you have read" },
+    { "src": "/screens/page.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A page on the ink-like screen, with a roller to turn it" },
+    { "src": "/screens/browse.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Free classics to search or browse by genre" },
+    { "src": "/screens/case.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Choosing a color and pattern for the case" },
+    { "src": "/screens/page-wide.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "Reading on a computer" },
+    { "src": "/screens/case-wide.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "Choosing a color and pattern for the case" }
   ]
 }

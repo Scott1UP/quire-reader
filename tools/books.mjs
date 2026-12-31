@@ -36,10 +36,16 @@ const guide = { title: 'Getting to Know Quire', author: 'Read this first', chapt
 <p>Look closely after a turn and you may see a trace of the page before. That is called a ghost. Every sixth page the whole screen flashes black, which clears it. You can have the flash on every page and screen, or never.</p>
 <p>Paper does not glow, so there is a front light. Turn it down and the page goes the grey of real ink paper. Add warmth and it turns towards candlelight, which is easier late in the evening.</p>
 <p>Pictures are in color, though softer than on a phone. Color ink has only sixteen steps each of red, green and blue.</p>`],
+  ['On your home screen', `
+<p>Quire can live on your home screen like any other app. It fills the whole screen there, and your books open without a connection.</p>
+<p><b>iPhone and iPad.</b> Open Quire in Safari and tap <b>Share</b>. If you don’t see it, tap the three dots beside the address first. Choose <b>Add to Home Screen</b>, and leave <b>Open as Web App</b> on.</p>
+<p>Do this before you add books. The app may start with a new shelf and a new case, and what you have in Safari stays in Safari.</p>
+<p><b>Android.</b> In Chrome, tap the three dots, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+<p><b>A computer.</b> In Chrome or Edge, click the install button at the end of the address bar. In Safari on a Mac, open the File menu and choose <b>Add to Dock</b>.</p>`],
   ['Finding books', `
-<p>From the library, tap <b>Browse</b> to find well-known books that are out of copyright, from Project Gutenberg. Search by title or author and tap one. It opens here and goes on your shelf.</p>
+<p>From the library, tap <b>Browse free classics</b> to find well-known books that are out of copyright, from Project Gutenberg. Search by title or author and tap one. It opens here and goes on your shelf.</p>
 <p>You can bring your own books as well. Tap <b>+</b> and choose an EPUB. Many shops and authors sell them unlocked. Books locked by their publisher can’t be opened.</p>
-<p>Your books stay in this browser, on this device, and open without a connection while the page is open.</p>
+<p>Your books stay in this browser, on this device, and open without a connection.</p>
 <p>To take a book off the shelf, open it, tap the top of the page, then <b>Go to</b>, and look at the bottom.</p>`],
   ['Your case', `
 <p>The case is yours to make. In the library, tap the small reader with a pencil, and this one moves away so you can see all of it. Choose a cloth or mix a color, print a pattern on it, or cover it with a photo.</p>

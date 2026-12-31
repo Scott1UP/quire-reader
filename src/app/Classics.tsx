@@ -3,11 +3,10 @@ import { Input } from '@base-ui/react/input';
 import { Select } from '@base-ui/react/select';
 import { useState, type RefObject } from 'react';
 import all from './classics.json';
-import { Icon } from './controls.tsx';
+import { Icon } from './icons.tsx';
 import { Paged } from './Paged.tsx';
 import { classicId, findClassics, type Classic } from './shelf.ts';
 
-export const COUNT = all.length;
 const GENRES = [{ value: '', label: 'All genres' }, ...[...new Set(['Science fiction', ...all.map((c) => c.kind)])].map((k) => ({ value: k, label: k }))];
 
 /** Books that are out of copyright, to search and open. The list of genres opens within `screen`. */

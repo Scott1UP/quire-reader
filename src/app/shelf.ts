@@ -11,6 +11,12 @@ const plain = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g,
 /** The same book added twice gets the same id, so it keeps its place and highlights. */
 export const bookId = (b: { title: string; author: string }) => `${plain(b.title)}-${plain(b.author)}`.replace(/ /g, '-');
 export const classicId = (n: number) => `pg-${n}`;
+/** How many classics there are, so the shelf can say so without loading the list. A test keeps it right. */
+export const COUNT = 276;
+
+/** What a shelf starts with. The guide is always there. The classic is put on a new shelf once, and after that is like any book you add, so it can be removed. */
+export const GUIDE = { id: 'guide.epub', file: '/guide.epub', art: '', title: 'Getting to Know Quire', author: 'Read this first' };
+export const STARTER = { id: classicId(11), file: '/books/11.epub', art: '/starter.webp', title: 'Alice’s Adventures in Wonderland', author: 'Lewis Carroll' };
 
 /** The last book you touched first, whether you read it or added it. */
 export const buildShelf = (held: Held[], places: Record<string, Place>): Entry[] =>

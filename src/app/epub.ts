@@ -5,7 +5,7 @@ import { openZip } from './zip.ts';
 export interface Chapter { html: string; chars: number }
 export interface Heading { title: string; ch: number; off: number }
 export interface Book { id: string; title: string; author: string; added: number; cover: Blob | null; chapters: Chapter[]; toc: Heading[]; images: Record<string, Blob>; /** Pictures were once kept in greys. */ inColor?: boolean }
-export class BookError extends Error {}
+export class BookError extends Error { name = 'BookError'; }
 
 const KEEP = new Set('p h1 h2 h3 h4 h5 h6 em i strong b blockquote br hr ul ol li sup sub figure figcaption table thead tbody tr td th pre code div section dl dt dd'.split(' '));
 const DROP = new Set('script style head title link meta iframe object embed audio video form input button select textarea template math noscript'.split(' '));
