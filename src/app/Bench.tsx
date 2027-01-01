@@ -27,7 +27,7 @@ const Part = ({ name, children }: { name: string; children: ReactNode }) => <div
 export function Bench({ style: s, picture, note, open, change, pickPicture, done }: { style: CaseStyle; picture: string; note: string; open: boolean; change: (c: Partial<CaseStyle>) => void; pickPicture: (f: File) => void; done: () => void }) {
   const [tab, setTab] = useState<typeof TABS[number]>('Color'), file = useId(), top = useRef<HTMLHeadingElement>(null), leave = useRef(done); leave.current = done;
   // the button that led here is out of reach now, so focus comes along, and goes back after
-  useEffect(() => { if (!open) return; top.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') leave.current(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); setTimeout(() => document.getElementById('to-case')?.focus({ preventScroll: true })); }; }, [open]);
+  useEffect(() => { if (!open) return; top.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') leave.current(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); setTimeout(() => document.querySelector<HTMLElement>('#to-case, .leaf:not([inert]) [data-go="case"][tabindex="0"]')?.focus({ preventScroll: true })); }; }, [open]);
   const slider = (name: string, key: 'edge' | 'corner', range: number[], low: string, high: string) => <Part name={name}><Notched name={name} value={s[key]} range={range} notches={notched(range, 4)} low={low} high={high} set={(v) => change({ [key]: v })} /></Part>;
   return (
     <section className="bench" aria-label="Your case" data-open={open || undefined} inert={!open}>
