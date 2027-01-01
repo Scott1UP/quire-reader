@@ -1,6 +1,6 @@
 import { Button } from '@base-ui/react/button';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Case } from './Case.tsx';
+import { Case, type Near } from './Case.tsx';
 import type { CaseStyle } from './case.ts';
 import type { Book } from './epub.ts';
 import { Icon } from './icons.tsx';
@@ -110,7 +110,7 @@ export default function App() {
   useEffect(() => { const s = document.documentElement.style; s.setProperty('--mark', mark); s.setProperty('--on-mark', on); }, [mark, on]);
 
   // On a phone the case runs to the edges, so what surrounds it takes its color. Not before it gets there, though, or its edge would be lost on the way.
-  const making = view.at === 'case', [apart, setApart] = useState(making), [bench, setBench] = useState(making);
+  const making = view.at === 'case', [near, setNear] = useState<Near>('whole'), [apart, setApart] = useState(making), [bench, setBench] = useState(making);
   useLayoutEffect(() => { if (making) { setApart(true); setBench(true); return; } const near = setTimeout(() => setApart(false), 330), there = setTimeout(() => setBench(false), 650); return () => { clearTimeout(near); clearTimeout(there); }; }, [making]);
   const full = media('(max-width: 599px), (max-height: 500px)'), around = full && !apart ? settings.case.color : night ? '#101312' : '#d5dad7';
   useEffect(() => { document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', around)); document.documentElement.style.setProperty('--around', around); }, [around]);
@@ -157,7 +157,7 @@ export default function App() {
   const pick = <input ref={file} type="file" accept=".epub,application/epub+zip" hidden onChange={(e) => void add(e.target.files?.[0])} />;
   const last = shelf[0], asleep = <section className="view"><div className="wake"><Mark /></div></section>;
   return (<>
-    <Case look={settings.case} picture={picture} away={making} home={making || view.at === 'shelf' ? undefined : () => go({ at: 'shelf' })} screen={screen}>
+    <Case look={settings.case} picture={picture} away={making} near={near} home={making || view.at === 'shelf' ? undefined : () => go({ at: 'shelf' })} screen={screen}>
       {pick}
       {book && book.id === reading ? <Reader key={book.id} wait={asleep} lost={lost} book={book} place={places[book.id]} settings={settings} change={change} onPlace={onPlace} onClose={making ? () => {} : back} onRemove={book.id === GUIDE.id ? undefined : () => remove(book.id)} onPart={book.id === GUIDE.id ? (at) => go({ at: at as 'look', from: GUIDE.id }) : undefined} flash={flash} />
         : reading ? asleep
@@ -171,6 +171,6 @@ export default function App() {
         </section>}
       {note && view.at !== 'case' && <div className="notice" role="status"><p>{note}</p><div><Button onClick={() => setNote('')}>OK</Button></div></div>}
     </Case>
-    {(making || bench) && <Bench lost={lost} open={making} style={settings.case} picture={picture} change={dress} note={note} pickPicture={(f) => void pickPicture(f)} done={back} />}
+    {(making || bench) && <Bench lost={lost} open={making} style={settings.case} picture={picture} change={dress} look={setNear} note={note} pickPicture={(f) => void pickPicture(f)} done={back} />}
   </>);
 }

@@ -6,11 +6,12 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CLOTHS, CORNER, EDGE, NAME, patternOf, PATTERNS, PLACES, ROLLERS, shuffle, type CaseStyle } from './case.ts';
+import type { Near } from './Case.tsx';
 import { Choice, Notched } from './controls.tsx';
 import { Icon } from './icons.tsx';
 import { notched } from './snap.ts';
 
-const TABS = ['Color', 'Pattern', 'Roller', 'Shape', 'Name'] as const;
+const TABS = ['Color', 'Pattern', 'Roller', 'Shape', 'Stamp'] as const, NEAR: Record<typeof TABS[number], Near> = { Color: 'whole', Pattern: 'pattern', Roller: 'roller', Shape: 'whole', Stamp: 'stamp' };
 const big = (s: string) => s[0].toUpperCase() + s.slice(1), each = <T extends string>(of: readonly T[]) => of.map((v) => [v, big(v)] as const);
 
 function Colors({ name, now, set, row }: { name: string; now: string; set: (c: string) => void; row?: boolean }) {
@@ -24,10 +25,11 @@ function Colors({ name, now, set, row }: { name: string; now: string; set: (c: s
 }
 const Part = ({ name, children }: { name: string; children: ReactNode }) => <div className="part"><h3>{name}</h3>{children}</div>;
 
-export function Bench({ style: s, picture, note, open, change, pickPicture, done }: { style: CaseStyle; picture: string; note: string; open: boolean; change: (c: Partial<CaseStyle>) => void; pickPicture: (f: File) => void; done: () => void }) {
+export function Bench({ style: s, picture, note, open, change, look, pickPicture, done }: { style: CaseStyle; picture: string; note: string; open: boolean; change: (c: Partial<CaseStyle>) => void; /** Asks for a closer look at a part. */ look: (n: Near) => void; pickPicture: (f: File) => void; done: () => void }) {
   const [tab, setTab] = useState<typeof TABS[number]>('Color'), file = useId(), top = useRef<HTMLHeadingElement>(null), leave = useRef(done); leave.current = done;
   // the button that led here is out of reach now, so focus comes along, and goes back after
   useEffect(() => { if (!open) return; top.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') leave.current(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); setTimeout(() => document.querySelector<HTMLElement>('#to-case, .leaf:not([inert]) [data-go="case"][tabindex="0"]')?.focus({ preventScroll: true })); }; }, [open]);
+  useEffect(() => { look(NEAR[tab]); return () => look('whole'); }, [tab, look]);
   const slider = (name: string, key: 'edge' | 'corner', range: number[], low: string, high: string) => <Part name={name}><Notched name={name} value={s[key]} range={range} notches={notched(range, 4)} low={low} high={high} set={(v) => change({ [key]: v })} /></Part>;
   return (
     <section className="bench" aria-label="Your case" data-open={open || undefined} inert={!open}>
@@ -44,7 +46,7 @@ export function Bench({ style: s, picture, note, open, change, pickPicture, done
         </>}
         {tab === 'Roller' && <><Choice className="choose" name="Texture" of={each(ROLLERS)} now={s.roller} set={(roller) => change({ roller })} /><Choice className="choose" name="Where it sits" of={each(PLACES)} now={s.place} set={(place) => change({ place })} /><Colors name="Roller color" now={s.grip} set={(grip) => change({ grip })} /></>}
         {tab === 'Shape' && <>{slider('Edge', 'edge', EDGE, 'Thin', 'Wide')}{slider('Corners', 'corner', CORNER, 'Square', 'Round')}</>}
-        {tab === 'Name' && <label className="part"><h3>Stamped beside the roller</h3><Input type="text" value={s.name} maxLength={NAME} placeholder="Your name" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} onValueChange={(name) => change({ name })} /></label>}
+        {tab === 'Stamp' && <label className="part"><h3>A few letters for your case</h3><Input type="text" value={s.name} maxLength={NAME} placeholder="Anything you like" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} onValueChange={(name) => change({ name })} /></label>}
         {note && <p role="status">{note}</p>}
       </Tabs.Panel>
       </Tabs.Root>

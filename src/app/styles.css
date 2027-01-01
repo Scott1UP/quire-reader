@@ -14,13 +14,14 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 
 /* ---------- The device ---------- */
 /* the case is made of the colors, pattern and sizes in case.ts */
-.device { --dip: color-mix(in oklab, var(--case) 70%, #000); --lip: color-mix(in oklab, var(--case) 78%, #fff); --turn: 0; position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: 1fr auto; padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--edge), env(safe-area-inset-left)); background: var(--pattern); background-color: var(--case); user-select: none; -webkit-user-select: none; transform-origin: 50% 0; }
+.device { --rim: var(--edge); --dip: color-mix(in oklab, var(--case) 70%, #000); --lip: color-mix(in oklab, var(--case) 78%, #fff); --turn: 0; position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: 1fr auto; padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--edge), env(safe-area-inset-left)); background: var(--pattern); background-color: var(--case); user-select: none; -webkit-user-select: none; transform-origin: 50% 0; }
 .screen { position: relative; overflow: hidden; border-radius: clamp(3px, var(--corner) - var(--edge), 22px); background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--dip); }
 .grain { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: .07; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.chin { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; } .chin[data-place="left"] { justify-content: flex-start; } .chin[data-place="right"] { justify-content: flex-end; }
-.stamp { position: absolute; left: 8px; max-width: calc(50% - 84px); font: 400 24px/1 Jacquard, serif; color: var(--stamp); white-space: nowrap; overflow: hidden; pointer-events: none; } [data-place="left"] .stamp { left: auto; right: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { max-width: calc(100% - 184px); font-size: 28px; }
+.chin { container-type: size; position: relative; display: flex; align-items: center; justify-content: center; height: 72px; } .chin[data-place="left"] { justify-content: flex-start; } .chin[data-place="right"] { justify-content: flex-end; }
+/* The stamp is as large as the room beside the roller allows, less 12px at either end and the plate's own padding. With the roller in the middle, it sits halfway between the wheel and the edge of the case. */
+.stamp { --side: 50cqw - 56px + var(--rim); --room: var(--side) - 8px; --most: 24px; position: absolute; left: calc((var(--side)) / 2 - var(--rim)); translate: -50%; font: 400 24px/1 Jacquard, serif; font-size: min(var(--most), (var(--room) - 32px) / var(--long, 4)); color: var(--stamp); white-space: nowrap; overflow: hidden; pointer-events: none; } [data-place="left"] .stamp { left: auto; right: 8px; } [data-place="right"] .stamp { left: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqw - 120px; --most: 28px; translate: none; }
 /* a printed case has a plain plate behind the name, so it can be read */
-.device:not([data-pattern="plain"], [data-pattern="cloth"]) .stamp { padding: 5px 8px 6px; border-radius: 4px; background: var(--case); }
+.device:not([data-pattern="plain"], [data-pattern="cloth"]) .stamp { padding-block: 5px 6px; padding-inline: 8px; border-radius: 4px; background: var(--case); }
 /* the part you touch is larger than the part you see */
 .roller { display: grid; place-items: center; width: 176px; height: 64px; touch-action: none; cursor: grab; border-radius: 16px; }
 .roller:active { cursor: grabbing; } [data-place="left"] .roller { justify-items: start; padding-left: 4px; } [data-place="right"] .roller { justify-items: end; padding-right: 4px; }
@@ -32,11 +33,11 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 
 @media (min-width: 600px) and (min-height: 501px) {
   /* a 7-inch screen has 1264 by 1680 dots, and the device keeps that shape */
-  .device { inset: auto; left: 50%; top: 50%; translate: -50% -50%; --h: min(100dvh - 48px, 960px, (100vw - 48px) * 1.38); --p: calc(var(--edge) + 8px); height: var(--h); width: calc((var(--h) - 72px - var(--p)) * 1264 / 1680 + var(--p) * 2); padding: var(--p) var(--p) 0; border-radius: var(--corner); box-shadow: inset 0 0 0 1px var(--lip), 0 1px 2px rgb(0 0 0 / .3), 0 24px 48px -12px rgb(0 0 0 / .32); }
+  .device { inset: auto; left: 50%; top: 50%; translate: -50% -50%; --h: min(100dvh - 48px, 960px, (100vw - 48px) * 1.38); --p: calc(var(--edge) + 8px); --rim: var(--p); height: var(--h); width: calc((var(--h) - 72px - var(--p)) * 1264 / 1680 + var(--p) * 2); padding: var(--p) var(--p) 0; border-radius: var(--corner); box-shadow: inset 0 0 0 1px var(--lip), 0 1px 2px rgb(0 0 0 / .3), 0 24px 48px -12px rgb(0 0 0 / .32); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .device { grid-template: 1fr / 1fr auto; padding: var(--edge) max(4px, env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); }
-  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .stamp { left: auto !important; right: auto !important; top: 8px; writing-mode: vertical-rl; max-width: none !important; max-height: calc(50% - 84px); } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { max-height: calc(100% - 184px); }
+  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .stamp { left: auto !important; right: auto !important; --side: 50cqh - 56px + var(--rim); top: calc((var(--side)) / 2 - var(--rim)); translate: 0 -50%; writing-mode: vertical-rl; } [data-place="right"] .stamp { top: 8px; } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqh - 148px; }
   .roller svg { rotate: 90deg; margin: 0 -28px; } .chin .roller { justify-items: center; padding: 0; }
 }
 
@@ -44,8 +45,9 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
    One move, the same both ways: a spring that doesn't overshoot. The device leads, and the choices only fade in beneath it.
    Its corners and shadow stay until it is all the way back, when nothing shows behind them. App.tsx has the same times. */
 :root { --far: .65s cubic-bezier(.3, .4, .1, 1); } @supports (transition-timing-function: linear(0, 1)) { :root { --far: .65s linear(0, .074, .223, .385, .531, .651, .746, .817, .871, .909, .937, .957, .971, .98, .987, .992, .995, .997, .998, .999, 1); } }
-.device { transition: transform var(--far), top var(--far), border-radius 0s .6s, box-shadow 0s .6s; scroll-margin-top: env(safe-area-inset-top); } /* it never scrolls: this tells Case.tsx how tall the notch is */
-.device[data-away] { transition: transform var(--far), top var(--far); border-radius: var(--corner); transform: translateY(calc(12px + env(safe-area-inset-top))) scale(var(--away, .5)); box-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 40px 70px -20px rgb(0 0 0 / .4); }
+.device { transition: transform var(--far), top var(--far), border-radius 0s .6s, box-shadow 0s .6s; scroll-margin: env(safe-area-inset-top) 0 0 env(safe-area-inset-left); } /* it never scrolls: this tells Case.tsx how deep the notch is */
+/* Case.tsx says how near it is held, and where, for the part being made */
+.device[data-away] { transition: transform var(--far), top var(--far); border-radius: var(--corner); transform: translate(var(--across, 0px), var(--down, 12px)) scale(var(--away, .5)); box-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 40px 70px -20px rgb(0 0 0 / .4); }
 .bench { opacity: 0; transform: translateY(16px); transition: opacity .2s cubic-bezier(.23, 1, .32, 1), transform .2s cubic-bezier(.23, 1, .32, 1); position: fixed; inset: auto 0 0; height: 368px; padding: 0 0 env(safe-area-inset-bottom); display: flex; flex-direction: column; color: light-dark(#171a18, #e4e7e4); --ink: currentColor; --line: light-dark(#171a1833, #e4e7e440); --fill: light-dark(#171a18, #e4e7e4); --on: light-dark(#fff, #101312); }
 .bench[data-open] { opacity: 1; transform: none; transition: opacity .35s cubic-bezier(.23, 1, .32, 1), transform .45s cubic-bezier(.23, 1, .32, 1); } @starting-style { .bench[data-open] { opacity: 0; transform: translateY(16px); } }
 .bench .bar { background: none; padding-right: 12px; } .bench h2 { outline: none; } .bench h3 { font-size: 15px; font-weight: 550; }
@@ -65,9 +67,9 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
   .device[data-away] { transform: translateX(-210px); }
   .bench { inset: 50% auto auto 50%; translate: 140px -50%; width: 380px; height: min(560px, 100dvh - 48px); padding: 0; }
 }
-@media (min-width: 600px) and (max-width: 899px) and (min-height: 501px) { .device[data-away] { top: 0; transform: translateY(calc(50% + 24px)) scale(var(--away, .5)); } .bench { left: 50%; right: auto; translate: -50% 0; width: 520px; padding-bottom: 16px; } }
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 501px) { .device[data-away] { top: 0; transform: translate(var(--across, 0px), calc(50% + var(--down, 24px))) scale(var(--away, .5)); } .bench { left: 50%; right: auto; translate: -50% 0; width: 520px; padding-bottom: 16px; } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .device[data-away] { transform-origin: 0 50%; transform: translateX(calc(12px + env(safe-area-inset-left))) scale(.48); }
+  .device[data-away] { transform-origin: 0 50%; transform: translate(var(--across, 12px), var(--down, 0px)) scale(var(--away, .48)); }
   .bench { inset: 0 0 0 52%; width: auto; height: auto; padding: 0 env(safe-area-inset-right) 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .drum { transform: none !important; } .device, .device[data-away] { transition: none; } .bench, .bench[data-open] { transform: none; transition: opacity .2s; } @starting-style { .bench[data-open] { transform: none; } } }

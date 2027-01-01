@@ -13,7 +13,7 @@ your place, your highlights and your case stay in your browser and are never sen
 - **A roller to turn pages.** One stroke is one page. Pull fast and more go by. Taps, swipes and arrow keys work too.
 - **Highlights** that run on across pages and chapters.
 - **Works without a connection** after your first visit, with every book you have added. Add it to your home screen and it opens like an app.
-- **A case that is yours**: any color, a pattern or a photo, with your name stamped on it.
+- **A case that is yours**: any color, a pattern or a photo, with a few letters stamped on it.
 
 ## Run it
 
