@@ -4,14 +4,16 @@
     python3 tools/classics.py pg_catalog.csv.gz --here   only lists the files already here
 
 The catalogue is https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz. A book is used only if
-everyone credited on it died in 1955 or earlier. Files already here are kept. It waits between downloads,
+everyone credited on it died in 1956 or earlier: 70 full years ago, so it moves on each January. A line in classics.txt
+can end in |number to name one edition, and then |year for the year it joined: the newest year gets its own
+place in the list of genres. Files already here are kept. It waits between downloads,
 as Gutenberg asks.
 """
 import csv, gzip, io, json, pathlib, re, subprocess, sys, time, zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / 'public/books'
-LAST_YEAR, MOST = 1955, 2_000_000
+LAST_YEAR, MOST = 1956, 2_000_000
 
 WANTED = (HERE / 'classics.txt').read_text()
 
@@ -38,6 +40,7 @@ def name(authors):
     first = re.sub(r'\([^)]*\)', '', re.sub(r',?\s*(\d.*|Emperor of Rome.*)$', '', first))
     said = ' '.join(p.strip() for p in reversed(first.split(',')) if p.strip()).replace('  ', ' ')
     said = re.sub(r'^(graf|Baroness|Baron|Sir|Saint|Mrs\.) ', '', said)
+    said = said.replace(' De la ', ' de la ')
     # a title repeats the family name: "Orczy, Emmuska Orczy, Baroness"
     return said if said == 'Edwin Abbott Abbott' else re.sub(r'\b(\w+) \1$', r'\1', said)
 
@@ -49,9 +52,10 @@ def main():
     kind, used = '', set()
     for line in WANTED.splitlines():
         if line.startswith('# '): kind = line[2:]; continue
-        title, author = line.split('|')
+        title, author, number, year, *_ = line.split('|') + ['', '']
         want = plain(title)
         found = [r for r in rows if plain(author) in plain(r['Authors'].split('; ')[0]) and re.match(rf'(the )?{re.escape(want)}($| or | by | the | a | in | and | \w+)', plain(re.split(r'[:;\n]', r['Title'])[0]) if ':' not in title else plain(r['Title']))]
+        if number: found = [r for r in rows if r['Text#'] == number]
         found.sort(key=lambda r: (plain(re.split(r'[:;,\n]', r['Title'])[0]) != plain(re.split(r'[:,]', title)[0]), int(r['Text#'])))
         got = None
         for r in found[:8]:
@@ -70,7 +74,7 @@ def main():
             break
         if not got: skipped.append((title, [(r['Text#'], r['Title'][:40], r['Authors'][:90]) for r in found[:3]])); continue
         used.add(got['Text#'])
-        books.append({'n': int(got['Text#']), 'kind': kind, 'title': title.split(':')[0].replace("'", '’'), 'author': name(got['Authors'])})
+        books.append({'n': int(got['Text#']), 'kind': kind, 'title': title.split(':')[0].replace("'", '’'), 'author': name(got['Authors']), **({'added': int(year)} if year else {})})
     (HERE.parent / 'src/app/classics.json').write_text('[\n' + ',\n'.join(json.dumps(b, ensure_ascii=False) for b in sorted(books, key=lambda b: re.sub(r'^(The|A|An) ', '', b['title']))) + '\n]\n')
     for path in OUT.glob('*.epub'):
         if path.stem not in used: print('not in the list:', path.name)

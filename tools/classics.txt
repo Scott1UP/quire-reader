@@ -80,7 +80,8 @@ The Secret Agent|Conrad
 The Mystery of the Yellow Room|Leroux
 The Extraordinary Adventures of Arsène Lupin|Leblanc
 The Red Thumb Mark|Freeman
-Trent's Last Case|Bentley
+Trent's Last Case|Bentley|2568|2027
+The Red House Mystery|Milne|1872|2027
 The Leavenworth Case|Green
 The Riddle of the Sands|Childers
 Raffles|Hornung
@@ -217,6 +218,7 @@ The House of Mirth|Wharton
 The Awakening|Chopin
 My Ántonia|Cather
 O Pioneers!|Cather
+My Mortal Enemy|Cather|78501|2027
 The Great Gatsby|Fitzgerald
 This Side of Paradise|Fitzgerald
 The Beautiful and Damned|Fitzgerald
@@ -235,6 +237,7 @@ Mrs. Dalloway|Woolf
 To the Lighthouse|Woolf
 Jacob's Room|Woolf
 Sons and Lovers|Lawrence
+The Virgin and the Gipsy|Lawrence|78189|2027
 Women in Love|Lawrence
 The Good Soldier|Ford
 Three Men in a Boat|Jerome
@@ -246,7 +249,7 @@ The Idiot|Dostoyevsky
 Notes from the Underground|Dostoyevsky
 Anna Karenina|Tolstoy
 War and Peace|Tolstoy
-The Death of Ivan Ilyich|Tolstoy
+The Death of Ivan Ilyich and Other Stories|Tolstoy|79990|2027
 Fathers and Children|Turgenev
 Dead Souls|Gogol
 Madame Bovary|Flaubert
@@ -256,6 +259,8 @@ Candide|Voltaire
 Germinal|Zola
 Don Quixote|Cervantes
 The Sorrows of Young Werther|Goethe
+Zuleika Dobson|Beerbohm|1845|2027
+The Chronicles of Clovis|Saki|3688|2027
 # Ideas, plays and poems
 The Importance of Being Earnest|Wilde
 Hamlet|Shakespeare
@@ -267,6 +272,7 @@ King Lear|Shakespeare
 Othello|Shakespeare
 Shakespeare's Sonnets|Shakespeare
 Pygmalion|Shaw
+Saint Joan|Shaw|76323|2027
 A Doll's House|Ibsen
 Faust|Goethe
 The Odyssey|Homer
@@ -277,6 +283,7 @@ Paradise Lost|Milton
 Beowulf|Beowulf
 Leaves of Grass|Whitman
 Poems by Emily Dickinson, Three Series, Complete|Dickinson
+The Listeners and Other Poems|De la Mare|22569|2027
 Songs of Innocence and of Experience|Blake
 The Waste Land|Eliot
 The Prophet|Gibran
