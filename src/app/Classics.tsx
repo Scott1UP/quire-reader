@@ -2,12 +2,13 @@ import { Button } from '@base-ui/react/button';
 import { Input } from '@base-ui/react/input';
 import { Select } from '@base-ui/react/select';
 import { useState, type RefObject } from 'react';
-import all from './classics.json';
+import list from './classics.json';
 import { Icon } from './icons.tsx';
 import { Paged } from './Paged.tsx';
-import { classicId, findClassics, type Classic } from './shelf.ts';
+import { classicId, findClassics, newest, type Classic } from './shelf.ts';
 
-const GENRES = [{ value: '', label: 'All genres' }, ...[...new Set(['Science fiction', ...all.map((c) => c.kind)])].map((k) => ({ value: k, label: k }))];
+const all: Classic[] = list, year = `${newest(all)}`;
+const GENRES = [{ value: '', label: 'All genres' }, ...[...new Set(['Science fiction', ...all.map((c) => c.kind)])].map((k) => ({ value: k, label: k })), { value: year, label: `New for ${year}` }];
 
 /** Books that are out of copyright, to search and open. The list of genres opens within `screen`. */
 export function Classics({ has, getting, open, screen }: { has: (id: string) => boolean; getting: number; open: (c: Classic) => void; screen: RefObject<HTMLDivElement | null> }) {

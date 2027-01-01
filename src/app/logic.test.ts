@@ -7,7 +7,7 @@ import { keepWith, nearest, partIn, wordsIn, type Stretch } from './choose.ts';
 import { resolve } from './epub.ts';
 import { contrast, markColors, screenColors, toInk } from './light.ts';
 import { flow, pageAt, pagesOf, pageWith, through } from './paging.ts';
-import { bookId, buildShelf, classicId, COUNT, findClassics, STARTER, type Classic } from './shelf.ts';
+import { bookId, buildShelf, classicId, COUNT, findClassics, newest, STARTER, type Classic } from './shelf.ts';
 import { seen, Stroke, wheel, WIDE } from './roller.ts';
 import { LAUNCH } from './launch.ts';
 import { notched, snap } from './snap.ts';
@@ -26,6 +26,7 @@ test('a classic is found by any of its words', () => {
   const names = (q: string) => findClassics(classics, q).map((c) => c.title);
   assert.deepEqual(names('wells time'), ['Tales of Space and Time', 'The Time Machine']); assert.deepEqual(names('bronte jane'), ['Jane Eyre']); assert.ok(names('Alices adv').includes('Alice’s Adventures in Wonderland'));
   assert.equal(names('').length, classics.length); assert.deepEqual(names('zzz'), []); assert.ok(findClassics(classics, 'verne', 'Science fiction').every((c) => c.kind === 'Science fiction'));
+  const year = newest(classics), fresh = findClassics(classics, '', `${year}`); assert.ok(year >= 2027 && fresh.length && fresh.length < 40 && fresh.every((c) => c.added === year)); assert.deepEqual(findClassics(classics, 'milne', `${year}`).map((c) => c.title), year === 2027 ? ['The Red House Mystery'] : []);
 });
 test('every classic has its file, and every file its place in the list', () => {
   const files = readdirSync(new URL('../../public/books', import.meta.url)).sort(), listed = classics.map((c) => `${c.n}.epub`).sort();
