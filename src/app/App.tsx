@@ -12,6 +12,7 @@ import { Mark, ShelfBar } from './ShelfBar.tsx';
 import { bookId, buildShelf, classicId, COUNT, GUIDE, percent, STARTER, type Classic, type Entry, type Place } from './shelf.ts';
 import { holdStill } from './taps.ts';
 import { dropBook, forget, listing, loadBook, loadList, loadPicture, loadPlaces, loadSettings, saveBook, savePicture, savePlaces, saveSettings, saveShell, setStarted, startedWith, type Listing, type Settings } from './store.ts';
+import { keepUpToDate } from './update.ts';
 
 // only the shelf loads with the page. The rest comes just after it, so it is there by the time you ask.
 const Reader = later(async () => (await import('./Reader.tsx')).Reader), Classics = later(async () => (await import('./Classics.tsx')).Classics), Look = later(async () => (await import('./Look.tsx')).Look), Bench = later(async () => (await import('./Bench.tsx')).Bench);
@@ -51,6 +52,7 @@ export default function App() {
   useEffect(() => { const f = (e: PopStateEvent) => go(e.state?.at ? e.state as View : { at: 'shelf' }, false); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [go]);
 
   useEffect(holdStill, []);
+  useEffect(() => keepUpToDate(() => now.current === 'shelf'), []);
   // the books a shelf starts with are listed at once, and their text is fetched after
   const coming = useRef(new Map<string, Promise<Book | undefined>>()), dropped = useRef(new Set<string>());
   const fetchStock = useCallback((id: string) => {
