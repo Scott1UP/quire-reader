@@ -1,4 +1,5 @@
 // Turns an EPUB into plain chapters. The book's own styles, scripts and links are left behind.
+import { EDIT_CASE, SEARCH, SUN } from './glyphs.ts';
 import { toInk } from './light.ts';
 import { openZip } from './zip.ts';
 
@@ -8,7 +9,7 @@ export interface Book { id: string; title: string; author: string; added: number
 export class BookError extends Error { name = 'BookError'; }
 
 /** Where the guide's buttons can lead. */
-const PARTS = ['look', 'case', 'classics'];
+const PARTS = { look: SUN, case: EDIT_CASE, classics: SEARCH };
 const KEEP = new Set('p h1 h2 h3 h4 h5 h6 em i strong b blockquote br hr ul ol li sup sub figure figcaption table thead tbody tr td th pre code div section dl dt dd'.split(' '));
 const DROP = new Set('script style head title link meta iframe object embed audio video form input button select textarea template math noscript'.split(' '));
 
@@ -37,8 +38,8 @@ function clean(source: string, path: string, wanted: Set<string>, held: Set<stri
       const id = e.getAttribute('id') ?? e.getAttribute('name'); if (id) marks.set(id, chars);
       const src = tag === 'img' ? e.getAttribute('src') : tag === 'image' ? e.getAttribute('href') ?? e.getAttributeNS('http://www.w3.org/1999/xlink', 'href') : null;
       if (src) { const name = resolve(path, src); if (!held.has(name)) continue; const img = home.ownerDocument.createElement('img'); wanted.add(name); img.setAttribute('data-name', name); img.alt = e.getAttribute('alt') ?? ''; to.append(img); continue; }
-      const part = buttons && tag === 'a' ? PARTS.find((p) => e.getAttribute('href') === `quire:${p}`) : undefined;
-      if (part) { const b = home.ownerDocument.createElement('button'); b.dataset.go = part; to.append(b); walk(e, b); continue; }
+      const part = buttons && tag === 'a' ? (Object.keys(PARTS) as (keyof typeof PARTS)[]).find((p) => e.getAttribute('href') === `quire:${p}`) : undefined;
+      if (part) { const b = home.ownerDocument.createElement('button'); b.dataset.go = part; b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PARTS[part]}"/></svg>`; to.append(b); walk(e, b); continue; }
       if (KEEP.has(tag)) { const made = home.ownerDocument.createElement(tag); to.append(made); walk(e, made); } else walk(e, to);
     }
   };
