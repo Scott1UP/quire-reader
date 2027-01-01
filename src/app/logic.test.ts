@@ -62,6 +62,11 @@ test('files come out of a zip, packed or not', async () => {
   const b = zip([['a.txt', 'plain', true], ['b/é.txt', 'packed '.repeat(50)]]), z = openZip(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer);
   assert.equal(await z.text('a.txt'), 'plain'); assert.equal(await z.text('b/é.txt'), 'packed '.repeat(50)); assert.equal(await z.text('c'), null); assert.throws(() => openZip(new ArrayBuffer(40)));
 });
+test('a file that unpacks to far more than it says is stopped', async () => {
+  const b = zip([['a.txt', ' '.repeat(3e6)], ['b.txt', 'fine']]); for (let i = 0; i < b.length - 4; i++) { if (b.readUInt32LE(i) === 3e6) b.writeUInt32LE(9, i); }
+  const at = (most: number) => openZip(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, most); await assert.rejects(at(1e6).text('a.txt'), /too big/); assert.equal((await at(4e6).text('a.txt'))?.length, 3e6); assert.equal(await at(1e6).text('b.txt'), 'fine');
+  const twice = at(4e6); await twice.text('a.txt'); await assert.rejects(twice.text('a.txt'), /too big/); // it counts for the whole book
+});
 test('links inside a book', () => { assert.equal(resolve('OEBPS/Text/one.xhtml', '../Images/a%20b.png'), 'OEBPS/Images/a b.png'); assert.equal(resolve('a/b.xhtml', '#x'), 'a/b.xhtml'); assert.equal(resolve('a/b.xhtml', '/c.png'), 'c.png'); });
 test('the roller is a wheel: its texture draws together at the ends and stay on it', () => {
   assert.ok(seen(7) - seen(0) > 1.7 * (seen(64) - seen(57)));
