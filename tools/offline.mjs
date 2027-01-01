@@ -19,6 +19,7 @@ export const offline = () => ({
     'astro:build:done': ({ dir }) => {
       const at = fileURLToPath(dir), all = readdirSync(at, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.slice(at.length).replace(/^\/+/, ''));
       const files = all.filter((f) => /^(index\.html|guide\.epub|starter\.webp|app\.webmanifest|_astro\/.*|fonts\/.*\.woff2)$/.test(f)).sort(), hash = createHash('sha256');
+      hash.update(readFileSync(`${at}/_headers`)); // a kept page keeps its headers, so new ones need a new version
       for (const f of files) hash.update(f).update(readFileSync(`${at}/${f}`));
       writeFileSync(`${at}/sw.js`, worker(`quire-${hash.digest('hex').slice(0, 12)}`, files.map((f) => (f === 'index.html' ? '/' : `/${f}`))));
     },
