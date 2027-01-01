@@ -63,8 +63,11 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
   </div>;
 }
 
+/** How closely the case is looked at while it is made: all of it, or nearer to the part that is changing. */
+export type Near = 'whole' | 'pattern' | 'roller' | 'stamp';
+const NEARER = 1.35; // for the stamp, next to a roller that fills the width
 /** `away` holds the device at arm's length, to look at the case itself. `home` is where pressing the roller leads, if anywhere. */
-export function Case({ look, picture, away, home, screen, children }: { look: CaseStyle; picture: string; away: boolean; home?: () => void; screen: React.RefObject<HTMLDivElement | null>; children: ReactNode }) {
+export function Case({ look, picture, away, near = 'whole', home, screen, children }: { look: CaseStyle; picture: string; away: boolean; near?: Near; home?: () => void; screen: React.RefObject<HTMLDivElement | null>; children: ReactNode }) {
   const hands = useRef<Hands[]>([]), device = useRef<HTMLDivElement>(null), held = useRef(!away); held.current = !away;
   useEffect(() => {
     const key = (k: KeyboardEvent) => {
@@ -80,8 +83,19 @@ export function Case({ look, picture, away, home, screen, children }: { look: Ca
     const d = device.current!; addEventListener('keydown', key); addEventListener('keyup', lift); d.addEventListener('wheel', wheel, { passive: false });
     return () => { removeEventListener('keydown', key); removeEventListener('keyup', lift); d.removeEventListener('wheel', wheel); clearTimeout(idle); };
   }, []);
-  // held away, it takes the room the bench leaves above itself
-  useLayoutEffect(() => { if (!away) return; const fit = () => { const d = device.current!, bench = innerHeight <= 620 ? 318 : 368; d.style.setProperty('--away', String(Math.max(.3, Math.min(.62, (innerHeight - bench - 30 - (parseFloat(getComputedStyle(d).scrollMarginTop) || 0)) / d.offsetHeight)))); }; fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit); }, [away]);
+  // Held away, it takes the room the bench leaves. For a closer look it comes nearer, resting on the end that has the roller, and the rest goes out of sight.
+  useLayoutEffect(() => {
+    if (!away) return;
+    const fit = () => {
+      const d = device.current!, w = d.offsetWidth, h = d.offsetHeight, s = getComputedStyle(d), notch = (side: string) => parseFloat(side) || 0, sideways = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+      const right = innerWidth * .52 - 12, foot = innerHeight - (innerHeight <= 620 ? 318 : 368) - 18, top = 12 + notch(s.scrollMarginTop), left = 12 + notch(s.scrollMarginLeft), past = look.place === 'left' ? -1 : 1; // the stamp is at the other end from the roller
+      const whole = sideways ? .48 : Math.max(.3, Math.min(.62, (foot - top) / h)), full = sideways ? (innerHeight - 24) / h : Math.min(1, (innerWidth - 24) / w), k = near === 'stamp' ? full * NEARER : whole + (full - whole) * { whole: 0, pattern: .5, roller: 1 }[near];
+      const over = near === 'stamp' ? past * (full * (NEARER - 1) * (sideways ? h : w)) / 2 : 0; // along the end with the roller, towards the stamp
+      const set = (name: string, v: number, unit = 'px') => d.style.setProperty(name, `${Math.round(v * 1e4) / 1e4}${unit}`);
+      set('--away', k, ''); set('--across', sideways ? Math.min(left, right - w * k) : over); set('--down', sideways ? over : Math.min(innerWidth < 600 ? top : 24, foot - h * k));
+    };
+    fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit);
+  }, [away, near, look.place]);
   return (
     <main className="device" data-away={away || undefined} data-pattern={look.pattern} style={caseVars(look, picture) as React.CSSProperties} ref={device}>
       <div className="screen" ref={screen} inert={away}><Rolling.Provider value={hands}>{children}</Rolling.Provider><div className="grain" aria-hidden="true" /></div>

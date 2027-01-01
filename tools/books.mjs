@@ -51,7 +51,7 @@ const guide = { title: 'Getting to Know Quire', author: 'Read this first', chapt
 <p>To take a book off the shelf, open it, tap the top of the page, then <b>Go to</b>, and look at the bottom.</p>`],
   ['Your case', `
 <p>The case is yours to make. In the library, tap the small reader with a pencil, and this one moves away so you can see all of it. Choose a cloth or mix a color, print a pattern on it, or cover it with a photo.</p>
-<p>The roller can have another texture and another color, and sit where your thumb is. You can have your name stamped beside it.</p>${to('case', 'Design your case')}`],
+<p>The roller can have another texture and another color, and sit where your thumb is. You can stamp a few letters beside it.</p>${to('case', 'Design your case')}`],
   ['Keeping a line', `
 <p>Hold your finger on a word, slide over the words you want, and tap <b>Highlight</b>, or <b>Copy</b> to take them elsewhere. Pull either end to change it. To go on to the next page, rest your finger at the end of the last line until the page turns. With a mouse, drag across the words.</p>
 <p>What you highlight takes the color of your roller. To remove a highlight, choose it again and tap <b>Remove</b>.</p>
