@@ -29,9 +29,9 @@ function beside({ first, last, box }: { first: Piece; last: Piece; box: DOMRect 
   return { top: up ? over : Math.min(under, box.height - TALL - 2), left: `clamp(88px, ${Math.round((p.left + p.right) / 2 - box.left)}px, calc(100% - 88px))`, height: TALL };
 }
 
-export function Reader({ book, place, settings, change, onPlace, onClose, onRemove, flash }: {
+export function Reader({ book, place, settings, change, onPlace, onClose, onRemove, onPart, flash }: {
   book: Book; place: Place | undefined; settings: Settings; change: (s: Partial<Settings>) => void;
-  onPlace: (p: Omit<Place, 'at'>) => void; onClose: () => void; onRemove?: () => void; flash: (due?: boolean) => void;
+  onPlace: (p: Omit<Place, 'at'>) => void; onClose: () => void; onRemove?: () => void; /** For the guide's buttons. */ onPart?: (at: string) => void; flash: (due?: boolean) => void;
 }) {
   const whole = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), leaves = useRef<Leaf[]>([]), spot = useRef({ ch: place?.ch ?? 0, off: place?.off ?? 0 });
   const turns = useRef(0), queue = useRef<Promise<unknown>>(Promise.resolve()), waiting = useRef(0), anims = useRef<Animation[]>([]);
@@ -132,6 +132,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
   act.current = {
     tap: (x, y, on) => {
       if (open) { setOpen(''); return; }
+      const part = on.closest<HTMLElement>('[data-go]')?.dataset.go; if (part && onPart) { onPart(part); return; }
       const b = box.current!.getBoundingClientRect(), zone = on.closest<HTMLElement>('[data-zone]')?.dataset.zone;
       if (zone === 'menu' || (!zone && y - b.top < Math.max(96, b.height * .16))) setOpen('bars'); else turn(zone === 'back' || (!zone && x - b.left < b.width / 3) ? -1 : 1, false);
     },

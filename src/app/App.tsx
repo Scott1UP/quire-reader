@@ -18,7 +18,8 @@ import { keepUpToDate } from './update.ts';
 const Reader = later(async () => (await import('./Reader.tsx')).Reader), Classics = later(async () => (await import('./Classics.tsx')).Classics), Look = later(async () => (await import('./Look.tsx')).Look), Bench = later(async () => (await import('./Bench.tsx')).Bench);
 const epub = piece(() => import('./epub.ts'));
 const NOT_HERE = 'The book didn’t arrive. Check your connection and try again.';
-type View = { at: 'shelf' } | { at: 'book'; id: string } | { at: 'classics' } | { at: 'look' } | { at: 'case' };
+/** `from` is the guide, if one of its buttons led here. */
+type View = { at: 'shelf' } | { at: 'book'; id: string } | { at: 'classics' | 'look' | 'case'; from?: string };
 
 const media = (q: string) => { const [on, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [q]); return on; };
 
@@ -60,7 +61,7 @@ export default function App() {
     const get = async (): Promise<Book | undefined> => {
       try {
         const r = await fetch(s.file); if (!r.ok) throw new Error(String(r.status));
-        const b: Book = { ...await (await epub()).readEpub(await r.arrayBuffer()), id, title: s.title, author: s.author, added: 0 }; if (dropped.current.has(id)) return undefined;
+        const b: Book = { ...await (await epub()).readEpub(await r.arrayBuffer(), s === GUIDE), id, title: s.title, author: s.author, added: 0 }; if (dropped.current.has(id)) return undefined;
         held.current.set(id, b); if (s === GUIDE) return b; // it comes with the page, so it isn't kept
         try { await saveBook(b); setStarted(id); held.current.delete(id); if (dropped.current.has(id)) await dropBook(id); } catch { /* no room: it is held until you leave */ }
         setBooks((was) => (was ?? []).map((x) => (x.id === id && !x.cover ? listing(b) : x))); return b;
@@ -94,7 +95,7 @@ export default function App() {
     })();
   }, [fetchStock]);
   // the text of the book being read: held if it can't be stored, otherwise read from storage
-  const reading = view.at === 'book' ? view.id : '', ready = books !== null;
+  const reading = view.at === 'book' ? view.id : view.at === 'case' ? view.from ?? '' : '', ready = books !== null;
   useEffect(() => {
     if (!reading || !ready || book?.id === reading) return;
     let left = false;
@@ -151,14 +152,14 @@ export default function App() {
   useEffect(() => { const over = (e: DragEvent) => e.preventDefault(), drop = (e: DragEvent) => { e.preventDefault(); void add(e.dataTransfer?.files[0]); }; addEventListener('dragover', over); addEventListener('drop', drop); return () => { removeEventListener('dragover', over); removeEventListener('drop', drop); }; }, [add]);
 
   const open = (e: Entry) => go({ at: 'book', id: e.id });
-  const title = (text: string) => <header className="bar"><Button className="round" onClick={back} aria-label="Library"><Icon name="left" /></Button><h1>{text}</h1></header>;
+  const title = (text: string) => <header className="bar"><Button className="round" onClick={back} aria-label={'from' in view && view.from ? 'Back to the guide' : 'Library'}><Icon name="left" /></Button><h1>{text}</h1></header>;
 
   const pick = <input ref={file} type="file" accept=".epub,application/epub+zip" hidden onChange={(e) => void add(e.target.files?.[0])} />;
   const last = shelf[0], asleep = <section className="view"><div className="wake"><Mark /></div></section>;
   return (<>
     <Case look={settings.case} picture={picture} away={making} home={making || view.at === 'shelf' ? undefined : () => go({ at: 'shelf' })} screen={screen}>
       {pick}
-      {book && book.id === reading ? <Reader key={book.id} wait={asleep} lost={lost} book={book} place={places[book.id]} settings={settings} change={change} onPlace={onPlace} onClose={back} onRemove={book.id === GUIDE.id ? undefined : () => remove(book.id)} flash={flash} />
+      {book && book.id === reading ? <Reader key={book.id} wait={asleep} lost={lost} book={book} place={places[book.id]} settings={settings} change={change} onPlace={onPlace} onClose={making ? () => {} : back} onRemove={book.id === GUIDE.id ? undefined : () => remove(book.id)} onPart={book.id === GUIDE.id ? (at) => go({ at: at as 'look', from: GUIDE.id }) : undefined} flash={flash} />
         : reading ? asleep
         : view.at === 'look' ? <section className="view">{title('Screen')}<Look lost={lost} settings={settings} change={change} reading={false} /></section>
         : view.at === 'classics' ? <section className="view">{title('Browse free classics')}<Classics lost={lost} screen={screen} has={(id) => !!books?.some((b) => b.id === id)} getting={getting} open={(c) => void classic(c)} /></section>

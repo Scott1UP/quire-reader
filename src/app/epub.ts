@@ -1,4 +1,5 @@
 // Turns an EPUB into plain chapters. The book's own styles, scripts and links are left behind.
+import { EDIT_CASE, SEARCH, SUN } from './glyphs.ts';
 import { toInk } from './light.ts';
 import { openZip } from './zip.ts';
 
@@ -7,6 +8,8 @@ export interface Heading { title: string; ch: number; off: number }
 export interface Book { id: string; title: string; author: string; added: number; cover: Blob | null; chapters: Chapter[]; toc: Heading[]; images: Record<string, Blob>; /** Pictures were once kept in greys. */ inColor?: boolean }
 export class BookError extends Error { name = 'BookError'; }
 
+/** Where the guide's buttons can lead. */
+const PARTS = { look: SUN, case: EDIT_CASE, classics: SEARCH };
 const KEEP = new Set('p h1 h2 h3 h4 h5 h6 em i strong b blockquote br hr ul ol li sup sub figure figcaption table thead tbody tr td th pre code div section dl dt dd'.split(' '));
 const DROP = new Set('script style head title link meta iframe object embed audio video form input button select textarea template math noscript'.split(' '));
 
@@ -23,7 +26,7 @@ const xml = (s: string, type: DOMParserSupportedType = 'application/xml') => new
 const all = (d: Document | Element, tag: string) => [...d.getElementsByTagNameNS('*', tag)];
 const said = (e: Element | undefined) => e?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
-function clean(source: string, path: string, wanted: Set<string>, held: Set<string>): { chapter: Chapter; marks: Map<string, number> } {
+function clean(source: string, path: string, wanted: Set<string>, held: Set<string>, buttons: boolean): { chapter: Chapter; marks: Map<string, number> } {
   let d = xml(source, 'application/xhtml+xml'); if (d.getElementsByTagName('parsererror').length) d = xml(source, 'text/html');
   const body = all(d, 'body')[0] ?? d.documentElement, home = document.implementation.createHTMLDocument('').createElement('div'), marks = new Map<string, number>();
   let chars = 0;
@@ -35,6 +38,8 @@ function clean(source: string, path: string, wanted: Set<string>, held: Set<stri
       const id = e.getAttribute('id') ?? e.getAttribute('name'); if (id) marks.set(id, chars);
       const src = tag === 'img' ? e.getAttribute('src') : tag === 'image' ? e.getAttribute('href') ?? e.getAttributeNS('http://www.w3.org/1999/xlink', 'href') : null;
       if (src) { const name = resolve(path, src); if (!held.has(name)) continue; const img = home.ownerDocument.createElement('img'); wanted.add(name); img.setAttribute('data-name', name); img.alt = e.getAttribute('alt') ?? ''; to.append(img); continue; }
+      const part = buttons && tag === 'a' ? (Object.keys(PARTS) as (keyof typeof PARTS)[]).find((p) => e.getAttribute('href') === `quire:${p}`) : undefined;
+      if (part) { const b = home.ownerDocument.createElement('button'); b.dataset.go = part; b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PARTS[part]}"/></svg>`; to.append(b); walk(e, b); continue; }
       if (KEEP.has(tag)) { const made = home.ownerDocument.createElement(tag); to.append(made); walk(e, made); } else walk(e, to);
     }
   };
@@ -55,7 +60,8 @@ async function inkPicture(bytes: Uint8Array<ArrayBuffer>, type: string, most: nu
   } catch { return null; }
 }
 
-export async function readEpub(file: ArrayBuffer): Promise<Omit<Book, 'id' | 'added'>> {
+/** `buttons` is for the guide, whose links can lead to other parts of Quire. In any other book they are plain words. */
+export async function readEpub(file: ArrayBuffer, buttons = false): Promise<Omit<Book, 'id' | 'added'>> {
   let zip; try { zip = openZip(file); } catch { throw new BookError('This isn’t an EPUB file. Choose the EPUB when you download a book.'); }
   const box = await zip.text('META-INF/container.xml'), opfPath = box && all(xml(box), 'rootfile')[0]?.getAttribute('full-path'), opfText = opfPath && await zip.text(opfPath);
   if (!opfPath || !opfText) throw new BookError('This file isn’t a complete EPUB.');
@@ -68,7 +74,7 @@ export async function readEpub(file: ArrayBuffer): Promise<Omit<Book, 'id' | 'ad
   const chapters: Chapter[] = [], where = new Map<string, { ch: number; marks: Map<string, number> }>(), wanted = new Set<string>(), held = new Set(zip.names);
   for (const { path } of spine) {
     const source = await zip.text(path); if (!source) continue;
-    const { chapter, marks } = clean(source, path, wanted, held);
+    const { chapter, marks } = clean(source, path, wanted, held, buttons);
     if (!chapter.chars && !chapter.html.includes('<img')) continue; // a page whose picture was left out
     where.set(path, { ch: chapters.length, marks }); chapters.push(chapter);
   }

@@ -22,7 +22,7 @@ export class Leaf {
     await Promise.all(waits);
   }
   private load(book: Book, ch: number) {
-    this.ch = ch; this.flow.innerHTML = book.chapters[ch].html; // made from a fixed list of tags with no attributes, see epub.ts
+    this.ch = ch; this.flow.innerHTML = book.chapters[ch].html; // made from a fixed list of tags with no attributes of the book's own, see epub.ts
     const walk = document.createTreeWalker(this.flow, NodeFilter.SHOW_TEXT); this.texts = []; this.chars = 0; this.split = null;
     for (let n; (n = walk.nextNode());) { this.texts.push({ node: n as Text, from: this.chars }); this.chars += (n as Text).length; }
   }
@@ -37,7 +37,9 @@ export class Leaf {
     this.flow.style.columnWidth = `${width}px`; this.flow.style.columnGap = `${gap}px`; this.stride = width + gap;
     this.pages = Math.max(1, Math.round((this.flow.scrollWidth + gap) / this.stride));
   }
-  show(page: number) { this.page = Math.max(0, Math.min(this.pages - 1, page)); this.flow.style.transform = `translateX(${-this.page * this.stride}px)`; this.draw(); }
+  show(page: number) { this.page = Math.max(0, Math.min(this.pages - 1, page)); this.flow.style.transform = `translateX(${-this.page * this.stride}px)`; this.reach(); this.draw(); }
+  /** The Tab key stops only at the buttons on this page. */
+  private reach() { const left = this.flow.getBoundingClientRect().left, k = this.el.getBoundingClientRect().width / this.el.offsetWidth || 1; for (const b of this.flow.querySelectorAll('button')) b.tabIndex = Math.floor((b.getBoundingClientRect().left - left + 1) / k / this.stride) === this.page ? 0 : -1; }
 
   private spot(off: number): { node: Text; at: number } | null {
     let lo = 0, hi = this.texts.length - 1; if (hi < 0) return null;
@@ -87,7 +89,7 @@ export class Leaf {
   private draw() { for (const k of ['kept', 'live']) this.paint(k, this.marked[k] ?? []); }
   private paint(kind: string, spans: Span[]) {
     let ink = this.inks[kind]; const rows = spans.flatMap((s) => this.pieces(s)); if (!rows.length) { if (ink) ink.hidden = true; return; }
-    if (!ink) { ink = this.inks[kind] = document.createElement('div'); ink.className = `ink ${kind}`; ink.ariaHidden = 'true'; ink.append(this.flow.cloneNode(true)); if (kind === 'kept') this.flow.after(ink); else this.el.append(ink); }
+    if (!ink) { ink = this.inks[kind] = document.createElement('div'); ink.className = `ink ${kind}`; ink.ariaHidden = 'true'; ink.inert = true; ink.append(this.flow.cloneNode(true)); if (kind === 'kept') this.flow.after(ink); else this.el.append(ink); }
     const copy = ink.firstChild as HTMLElement, box = this.el.getBoundingClientRect(), k = this.el.offsetWidth / box.width || 1, n = (v: number) => Math.round(v * k * 10) / 10;
     ink.hidden = false; copy.style.cssText = this.flow.style.cssText;
     ink.style.clipPath = `path("${rows.map((r) => `M${n(r.left - box.left) - 2} ${n(r.top - box.top)}H${n(r.right - box.left) + 2}V${n(r.bottom - box.top)}H${n(r.left - box.left) - 2}Z`).join('')}")`;
