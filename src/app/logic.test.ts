@@ -12,6 +12,7 @@ import { seen, Stroke, wheel, WIDE } from './roller.ts';
 import { LAUNCH } from './launch.ts';
 import { notched, snap } from './snap.ts';
 import { readSize, SIZE } from './store.ts';
+import { holed, setLines, spread, TIGHT, weakness, type Row } from './rag.ts';
 import { startOf } from './start.ts';
 import { openZip } from './zip.ts';
 
@@ -57,6 +58,20 @@ test('a book begins at its first chapter, whatever that is called, or nowhere if
   for (const none of [['I Sing the Body', 'To You'], ['I’ll Come to You', 'II'], ['Chapter IV', 'Chapter 10'], ['The Sisters', 'Araby'], []]) assert.equal(of(...none), undefined, none.join());
   const late = (title: string, ch: number) => startOf({ chapters, toc: [{ title, ch, off: 0 }, { title: 'II', ch, off: 9 }] }); // a story in a collection, or the notes at the back
   assert.ok(late('Chapter I', 3) && !late('Chapter I', 4) && late('I', 1) && !late('I', 2));
+});
+test('the lines of a paragraph end close together, none is a word alone, and nothing is stretched past its limit', () => {
+  const words = 'She left the studio with a box of letters, and the keys to the house on the hill. Nobody had asked her for them, and she did not say where she was going, or for how long, until the train had already begun to move.'.split(' '), em = 18, space = 4.5;
+  const row: Row = { left: [], right: [], gaps: [], chars: [], weak: [] }; let x = 0, at = 0;
+  words.forEach((w, i) => { row.left.push(x); x += w.length * 8; row.right.push(x); x += space; row.gaps.push(i); row.chars.push(at); at += w.length + 1; row.weak.push(words[i + 1] ? weakness(w, words[i + 1]) : 0); });
+  for (const wide of [255, 315, 456]) {
+    const lines = setLines(row, wide, 0, space, em)!, last = lines.at(-1)!;
+    assert.deepEqual(lines.map((l) => l.from), [0, ...lines.slice(0, -1).map((l) => l.to)]); assert.equal(last.to, words.length); // every word, once, in order
+    assert.ok(last.to - last.from > 1, `${wide}: a word alone`); assert.ok(lines.every((l) => l.end <= 100.01 && l.give <= 1 && l.give >= TIGHT)); assert.ok(spread(lines) < 16, `${wide}: ${spread(lines)}`);
+    assert.ok(!holed(lines)); assert.ok(lines.slice(0, -1).filter((l) => /^(a|the)$/.test(words[l.to - 1])).length < 2, `${wide}: ends on a or the`); // one is allowed, if every other choice is worse
+  }
+  assert.equal(setLines(row, 40, 0, space, em), null); // a word wider than the column is left to the browser
+  const ends = (...all: number[]) => all.map((end) => ({ from: 0, to: 1, give: 0, end })); assert.ok(holed(ends(66, 98, 40)) && !holed(ends(90, 98, 40)) && !holed(ends(66, 40))); // two lines are only ever uneven to keep a word from being alone
+  assert.ok(weakness('the', 'house') > weakness('of', 'letters') && weakness('of', 'letters') > weakness('box', 'of') && weakness('hill', '—') > 100 && weakness('Mr.', 'Darcy') === 60);
 });
 test('text is readable at every light, warmth and page color', () => {
   for (const room of ['day', 'night'] as const) for (const black of [true, false]) for (let light = 0; light <= 24; light += 4) for (let warmth = 0; warmth <= 24; warmth += 6) { const c = screenColors({ light, warmth, black, room }), r = contrast(c.paper, c.ink); assert.ok(r >= 5, `${room} ${black} ${light} ${warmth}: ${r}`); }
