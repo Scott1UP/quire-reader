@@ -24,6 +24,8 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 .device:not([data-pattern="plain"], [data-pattern="cloth"]) .stamp { padding-block: 5px 6px; padding-inline: 8px; border-radius: 4px; background: var(--case); }
 /* the part you touch is larger than the part you see */
 .roller { display: grid; place-items: center; width: 176px; height: 64px; touch-action: none; cursor: grab; border-radius: 16px; }
+/* a thumb needn't be exact: it can start almost anywhere beside the wheel. Not at the very edges, which are the browser's. */
+@media (any-pointer: coarse) { .roller::before { content: ""; position: absolute; inset: 0 24px; } }
 .roller:active { cursor: grabbing; } [data-place="left"] .roller { justify-items: start; padding-left: 4px; } [data-place="right"] .roller { justify-items: end; padding-right: 4px; }
 .roller svg { display: block; width: 116px; height: 28px; } .rim { fill: var(--lip); } .well { fill: var(--dip); } .grip { fill: var(--grip); } .roller .dark { fill: color-mix(in oklab, var(--grip) 52%, #000); } .roller .light { fill: color-mix(in oklab, var(--grip) 70%, #fff); }
 /* Pressed, the wheel sinks, then drops the last bit as it clicks. The times are in Case.tsx. */
@@ -37,7 +39,7 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .device { grid-template: 1fr / 1fr auto; padding: var(--edge) max(4px, env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); }
-  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .stamp { left: auto !important; right: auto !important; --side: 50cqh - 56px + var(--rim); top: calc((var(--side)) / 2 - var(--rim)); translate: 0 -50%; writing-mode: vertical-rl; } [data-place="right"] .stamp { top: 8px; } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqh - 148px; }
+  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .roller::before { inset: 24px 0; } .stamp { left: auto !important; right: auto !important; --side: 50cqh - 56px + var(--rim); top: calc((var(--side)) / 2 - var(--rim)); translate: 0 -50%; writing-mode: vertical-rl; } [data-place="right"] .stamp { top: 8px; } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqh - 148px; }
   .roller svg { rotate: 90deg; margin: 0 -28px; } .chin .roller { justify-items: center; padding: 0; }
 }
 

@@ -17,7 +17,7 @@ import { startOf } from './start.ts';
 import { loadMarks, saveMarks, type Mark, type Settings } from './store.ts';
 import { flick, onTaps } from './taps.ts';
 
-const SKIP = '.bar, .look, .over, .notice, .skip'; // these look after their own touches
+const SKIP = '.bar, .look, .over, .notice'; // these look after their own touches
 const GHOST = .035, FULL = 6, REST = 800; // REST is in styles.css too
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -134,6 +134,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
   const act = useRef({ tap: (_x: number, _y: number, _on: HTMLElement) => {}, swipe: (_dx: number, _dy: number) => {} });
   act.current = {
     tap: (x, y, on) => {
+      if (start && on.closest('.skip')) { jump(start.ch, start.off); return; } // here and not on the button, so a swipe that begins on it still turns the page
       if (open) { setOpen(''); return; }
       const part = on.closest<HTMLElement>('[data-go]')?.dataset.go; if (part && onPart) { onPart(part); return; }
       const b = box.current!.getBoundingClientRect(), zone = on.closest<HTMLElement>('[data-zone]')?.dataset.zone;
@@ -177,7 +178,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
       }), REST);
     },
   };
-  useEffect(() => onChoose(whole.current!, { touch: (...a) => choose.current.touch(...a), hold: (...a) => choose.current.hold(...a), slide: (...a) => choose.current.slide(...a), lift: () => { clearTimeout(stretch.current.corner); stretch.current.corner = 0; setSoon(0); setHeld(false); }, skip: SKIP }), []);
+  useEffect(() => onChoose(whole.current!, { touch: (...a) => choose.current.touch(...a), hold: (...a) => choose.current.hold(...a), slide: (...a) => choose.current.slide(...a), lift: () => { clearTimeout(stretch.current.corner); stretch.current.corner = 0; setSoon(0); setHeld(false); }, skip: `${SKIP}, .skip` }), []);
   // outside the screen counts as outside the menu. Asked on the way in, before a pressed button can be gone.
   useEffect(() => { if (!open) return; const out = (e: Event) => { if (!(e.target as Element).closest('.reader, .roller')) setOpen(''); }; addEventListener('click', out, true); addEventListener('touchend', out, true); return () => { removeEventListener('click', out, true); removeEventListener('touchend', out, true); }; }, [open]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (picked.current) letGo(); else if (open) setOpen(''); else onClose(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [open, onClose, letGo]);
@@ -187,7 +188,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
     <section className="reader" ref={whole} aria-label={book.title} data-face={settings.face} style={{ '--text': `${settings.size}px`, '--lead': [1.35, 1.5, 1.68][settings.spacing] } as React.CSSProperties}>
       <div className="sheet" ref={box} />
       <div className="zones"><button data-zone="menu" aria-label="Menu" aria-expanded={open !== ''} /><button data-zone="back" aria-label="Previous page" /><button data-zone="next" aria-label="Next page" /></div>
-      <footer className="foot"><span>{foot.pct >= 1 ? 'The end' : foot.left === 0 ? 'Last in chapter' : `${foot.left} left in chapter`}</span>{start && foot.early && <Button className="skip" onClick={() => jump(start.ch, start.off)}>Skip to {start.name}</Button>}<span>{percent(foot.pct)}</span></footer>
+      <footer className="foot"><span>{foot.pct >= 1 ? 'The end' : foot.left === 0 ? 'Last in chapter' : `${foot.left} left in chapter`}</span>{start && foot.early && <Button className="skip">Skip to {start.name}</Button>}<span>{percent(foot.pct)}</span></footer>
       {(open === 'bars' || open === 'look') && <header className="bar"><Button className="round" onClick={onClose} aria-label="Library"><Icon name="left" /></Button><h1>{book.title}</h1><Button onClick={() => { flash(); setSure(false); setOpen('goto'); }}><span className="word">Go to</span></Button><Button aria-pressed={open === 'look'} aria-label="Text and light" onClick={() => setOpen(open === 'look' ? 'bars' : 'look')}><span className="word aa">Aa</span></Button></header>}
       {open === 'look' && <Look settings={settings} change={change} />}
       {ends?.a && <i className="end" data-end="a" style={{ left: ends.a.left - ends.box.left, top: ends.a.top - ends.box.top, height: ends.a.bottom - ends.a.top }} />}
