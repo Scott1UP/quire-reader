@@ -2,7 +2,7 @@
 import { Button } from '@base-ui/react/button';
 import { Dialog } from '@base-ui/react/dialog';
 import { Tabs } from '@base-ui/react/tabs';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRoller } from './Case.tsx';
 import { Icon } from './icons.tsx';
 import { holds, keepWith, nearest, onChoose, partIn, starts, unite, type Piece, type Stretch } from './choose.ts';
@@ -13,6 +13,7 @@ import { Marks } from './Marks.tsx';
 import { Paged } from './Paged.tsx';
 import { through } from './paging.ts';
 import { percent, type Place } from './shelf.ts';
+import { startOf } from './start.ts';
 import { loadMarks, saveMarks, type Mark, type Settings } from './store.ts';
 import { flick, onTaps } from './taps.ts';
 
@@ -35,17 +36,19 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
 }) {
   const whole = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), leaves = useRef<Leaf[]>([]), spot = useRef({ ch: place?.ch ?? 0, off: place?.off ?? 0 });
   const turns = useRef(0), queue = useRef<Promise<unknown>>(Promise.resolve()), waiting = useRef(0), anims = useRef<Animation[]>([]);
-  const [foot, setFoot] = useState({ pct: place?.pct ?? 0, left: 0 }), [open, setOpen] = useState<'' | 'bars' | 'look' | 'goto'>(''), [sure, setSure] = useState(false);
+  const [foot, setFoot] = useState({ pct: place?.pct ?? 0, left: 0, early: false }), [open, setOpen] = useState<'' | 'bars' | 'look' | 'goto'>(''), [sure, setSure] = useState(false);
   const [marks, setMarks] = useState(() => loadMarks(book.id)), [tab, setTab] = useState<'toc' | 'marks'>('toc');
   const marksNow = useRef(marks); marksNow.current = marks; const setNow = useRef(settings); setNow.current = settings;
 
   const picked = useRef<Stretch | null>(null); // the words being chosen
   const paint = useCallback(() => leaves.current.forEach((l) => { const here = (all: Stretch[]) => all.flatMap((m) => partIn(m, l.ch) ?? []); l.mark(here(marksNow.current), here(picked.current ? [picked.current] : [])); }), []);
   const size = useCallback((l: Leaf) => { const e = box.current!, s = getComputedStyle(e); l.measure(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), 48); }, []);
+  /** Whether a page comes before the one the book begins on. */
+  const start = useMemo(() => startOf(book), [book]), early = useCallback((l: Leaf) => !!start && (l.ch < start.ch || (l.ch === start.ch && l.page < l.pageOf(start.off))), [start]);
   const settled = useCallback((l: Leaf) => {
     const off = l.offset(), end = l.ch === book.chapters.length - 1 && l.page === l.pages - 1, pct = end ? 1 : through(book.chapters, l.ch, off);
-    spot.current = { ch: l.ch, off }; setFoot({ pct, left: l.pages - 1 - l.page }); onPlace({ ch: l.ch, off, pct });
-  }, [book, onPlace]);
+    spot.current = { ch: l.ch, off }; setFoot({ pct, left: l.pages - 1 - l.page, early: early(l) }); onPlace({ ch: l.ch, off, pct });
+  }, [book, early, onPlace]);
 
   /** Puts a page on the waiting sheet, then changes over the way an e-ink screen does. */
   const showOn = useCallback(async (ch: number, page: number | ((l: Leaf) => number), how: 'turn' | 'quick' | 'full' | 'still') => {
@@ -108,8 +111,8 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
     const { ch, off } = spot.current, [front, back] = leaves.current; if (!front) return;
     const face = setNow.current.face === 'serif' ? 'Literata' : 'Atkinson'; await Promise.all(['', 'bold ', 'italic '].map((k) => document.fonts.load(`${k}16px ${face}`).catch(() => {}))); await front.fill(book, ch); size(front); if (back.ch >= 0) size(back);
     front.show(front.pageOf(off)); front.el.style.cssText = 'z-index:1;opacity:1'; back.el.style.cssText = 'z-index:0;opacity:0'; front.el.inert = false; back.el.inert = true; turns.current = 0;
-    paint(); const pct = through(book.chapters, ch, off); setFoot({ pct: front.pages - 1 === front.page && ch === book.chapters.length - 1 ? 1 : pct, left: front.pages - 1 - front.page });
-  }); }, [book, letGo, line, paint, size]);
+    paint(); const pct = through(book.chapters, ch, off); setFoot({ pct: front.pages - 1 === front.page && ch === book.chapters.length - 1 ? 1 : pct, left: front.pages - 1 - front.page, early: early(front) });
+  }); }, [book, early, letGo, line, paint, size]);
   useEffect(() => { relay(); }, [relay, settings.size, settings.face, settings.spacing]);
   useEffect(() => { let first = true; const o = new ResizeObserver(() => { if (first) { first = false; return; } relay(); }); o.observe(box.current!); return () => o.disconnect(); }, [relay]);
   useEffect(() => { paint(); saveMarks(book.id, marks); }, [marks, paint, book.id]);
@@ -131,6 +134,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
   const act = useRef({ tap: (_x: number, _y: number, _on: HTMLElement) => {}, swipe: (_dx: number, _dy: number) => {} });
   act.current = {
     tap: (x, y, on) => {
+      if (start && on.closest('.skip')) { jump(start.ch, start.off); return; } // here and not on the button, so a swipe that begins on it still turns the page
       if (open) { setOpen(''); return; }
       const part = on.closest<HTMLElement>('[data-go]')?.dataset.go; if (part && onPart) { onPart(part); return; }
       const b = box.current!.getBoundingClientRect(), zone = on.closest<HTMLElement>('[data-zone]')?.dataset.zone;
@@ -174,7 +178,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
       }), REST);
     },
   };
-  useEffect(() => onChoose(whole.current!, { touch: (...a) => choose.current.touch(...a), hold: (...a) => choose.current.hold(...a), slide: (...a) => choose.current.slide(...a), lift: () => { clearTimeout(stretch.current.corner); stretch.current.corner = 0; setSoon(0); setHeld(false); }, skip: SKIP }), []);
+  useEffect(() => onChoose(whole.current!, { touch: (...a) => choose.current.touch(...a), hold: (...a) => choose.current.hold(...a), slide: (...a) => choose.current.slide(...a), lift: () => { clearTimeout(stretch.current.corner); stretch.current.corner = 0; setSoon(0); setHeld(false); }, skip: `${SKIP}, .skip` }), []);
   // outside the screen counts as outside the menu. Asked on the way in, before a pressed button can be gone.
   useEffect(() => { if (!open) return; const out = (e: Event) => { if (!(e.target as Element).closest('.reader, .roller')) setOpen(''); }; addEventListener('click', out, true); addEventListener('touchend', out, true); return () => { removeEventListener('click', out, true); removeEventListener('touchend', out, true); }; }, [open]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (picked.current) letGo(); else if (open) setOpen(''); else onClose(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [open, onClose, letGo]);
@@ -184,7 +188,7 @@ export function Reader({ book, place, settings, change, onPlace, onClose, onRemo
     <section className="reader" ref={whole} aria-label={book.title} data-face={settings.face} style={{ '--text': `${settings.size}px`, '--lead': [1.35, 1.5, 1.68][settings.spacing] } as React.CSSProperties}>
       <div className="sheet" ref={box} />
       <div className="zones"><button data-zone="menu" aria-label="Menu" aria-expanded={open !== ''} /><button data-zone="back" aria-label="Previous page" /><button data-zone="next" aria-label="Next page" /></div>
-      <footer className="foot"><span>{foot.pct >= 1 ? 'The end' : foot.left === 0 ? 'Last in chapter' : `${foot.left} left in chapter`}</span><span>{percent(foot.pct)}</span></footer>
+      <footer className="foot"><span>{foot.pct >= 1 ? 'The end' : foot.left === 0 ? 'Last in chapter' : `${foot.left} left in chapter`}</span>{start && foot.early && <Button className="skip">Skip to {start.name}</Button>}<span>{percent(foot.pct)}</span></footer>
       {(open === 'bars' || open === 'look') && <header className="bar"><Button className="round" onClick={onClose} aria-label="Library"><Icon name="left" /></Button><h1>{book.title}</h1><Button onClick={() => { flash(); setSure(false); setOpen('goto'); }}><span className="word">Go to</span></Button><Button aria-pressed={open === 'look'} aria-label="Text and light" onClick={() => setOpen(open === 'look' ? 'bars' : 'look')}><span className="word aa">Aa</span></Button></header>}
       {open === 'look' && <Look settings={settings} change={change} />}
       {ends?.a && <i className="end" data-end="a" style={{ left: ends.a.left - ends.box.left, top: ends.a.top - ends.box.top, height: ends.a.bottom - ends.a.top }} />}

@@ -46,9 +46,11 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
       const drop = () => { const d = Math.abs(left) < .6 ? left : left * .45; left -= d; roll(d); if (left) { frame = requestAnimationFrame(drop); return; } frame = 0; if (turned) hands.current.at(-1)?.settle?.(); };
       drop();
     };
+    // Some browsers go back a page when a finger moves sideways, whatever `touch-action` says. Once it has moved can be too late to stop them, so the wheel has the finger from the start.
+    const claim = (t: TouchEvent) => { if (t.cancelable) t.preventDefault(); };
     const key = (k: KeyboardEvent) => { if (k.key === 'Enter' && !k.repeat && pressed.current) { k.preventDefault(); pressed.current(); } };
-    e.addEventListener('keydown', key); e.addEventListener('pointerdown', down); e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
-    return () => { stop(); rise(); e.removeEventListener('keydown', key); e.removeEventListener('pointerdown', down); e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); };
+    e.addEventListener('touchstart', claim, { passive: false }); e.addEventListener('keydown', key); e.addEventListener('pointerdown', down); e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    return () => { stop(); rise(); e.removeEventListener('touchstart', claim); e.removeEventListener('keydown', key); e.removeEventListener('pointerdown', down); e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); };
   }, [hands]);
   return <div ref={el} className="roller" data-kind={kind} role="group" aria-label={`Page roller. Use the arrow keys to turn pages${press ? ', and Enter to go to your library' : ''}.`} tabIndex={0}>
     <svg viewBox={`-6 -6 ${WIDE + 12} ${TALL + 12}`} aria-hidden="true">

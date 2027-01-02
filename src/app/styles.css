@@ -24,6 +24,8 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 .device:not([data-pattern="plain"], [data-pattern="cloth"]) .stamp { padding-block: 5px 6px; padding-inline: 8px; border-radius: 4px; background: var(--case); }
 /* the part you touch is larger than the part you see */
 .roller { display: grid; place-items: center; width: 176px; height: 64px; touch-action: none; cursor: grab; border-radius: 16px; }
+/* a thumb needn't be exact: it can start almost anywhere beside the wheel. Not at the very edges, which are the browser's. */
+@media (any-pointer: coarse) { .roller::before { content: ""; position: absolute; inset: 0 24px; } }
 .roller:active { cursor: grabbing; } [data-place="left"] .roller { justify-items: start; padding-left: 4px; } [data-place="right"] .roller { justify-items: end; padding-right: 4px; }
 .roller svg { display: block; width: 116px; height: 28px; } .rim { fill: var(--lip); } .well { fill: var(--dip); } .grip { fill: var(--grip); } .roller .dark { fill: color-mix(in oklab, var(--grip) 52%, #000); } .roller .light { fill: color-mix(in oklab, var(--grip) 70%, #fff); }
 /* Pressed, the wheel sinks, then drops the last bit as it clicks. The times are in Case.tsx. */
@@ -37,7 +39,7 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .device { grid-template: 1fr / 1fr auto; padding: var(--edge) max(4px, env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); }
-  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .stamp { left: auto !important; right: auto !important; --side: 50cqh - 56px + var(--rim); top: calc((var(--side)) / 2 - var(--rim)); translate: 0 -50%; writing-mode: vertical-rl; } [data-place="right"] .stamp { top: 8px; } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqh - 148px; }
+  .chin { width: 68px; height: auto; flex-direction: column; } .roller { width: 60px; height: 176px; } .roller::before { inset: 24px 0; } .stamp { left: auto !important; right: auto !important; --side: 50cqh - 56px + var(--rim); top: calc((var(--side)) / 2 - var(--rim)); translate: 0 -50%; writing-mode: vertical-rl; } [data-place="right"] .stamp { top: 8px; } [data-place="left"] .stamp { top: auto; bottom: 8px; } :is([data-place="left"], [data-place="right"]) .stamp { --room: 100cqh - 148px; }
   .roller svg { rotate: 90deg; margin: 0 -28px; } .chin .roller { justify-items: center; padding: 0; }
 }
 
@@ -142,6 +144,8 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 .peek b { position: absolute; inset: 0; display: grid; place-items: center; background: var(--paper); font: 600 17px/1 Atkinson, system-ui, sans-serif; } .peek b::after { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: var(--ink); transform-origin: left; animation: fill .8s linear both; } @keyframes fill { from { transform: scaleX(0); } }
 .keep { position: absolute; z-index: 3; translate: -50% 0; display: flex; background: var(--ink); color: var(--paper); border-radius: 8px; box-shadow: 0 0 0 2px var(--paper); } .screen .keep button { position: relative; min-height: 0; height: 100%; padding: 0 12px; font-size: 14px; color: inherit; background: none; border: 0; border-radius: 8px; touch-action: manipulation; } .screen .keep button:active { background: none; opacity: .6; } .keep button::before { content: ""; position: absolute; inset: -6px 0; } .keep button:first-child::before { left: -6px; } .keep button:last-child::before { right: -6px; } .keep button + button::after { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: currentColor; opacity: .4; }
 .foot { position: absolute; inset: auto 0 0; height: 36px; padding: 0 clamp(20px, 7%, 48px) 4px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* only before the first chapter. Over the places you tap, and as tall as a finger. */
+.screen .foot .skip { position: relative; z-index: 3; min-height: 0; height: 24px; padding: 0 10px; font-size: 12px; border-width: 1px; border-radius: 6px; } .skip::before { content: ""; position: absolute; inset: -13px 0 -7px; }
 /* Real buttons over the places you tap, for touch screens and screen readers. A held finger chooses words instead, over these as well, see choose.ts. */
 .screen .zones button { position: absolute; z-index: 2; border: 0; border-radius: 0; background: none !important; padding: 0; min-height: 0; touch-action: none; -webkit-touch-callout: none; pointer-events: none; } .screen .zones [data-zone="menu"] { inset: 0 0 auto; height: max(80px, 14%); } .screen .zones [data-zone="back"] { inset: max(80px, 14%) auto 0 0; width: 22%; } .screen .zones [data-zone="next"] { inset: max(80px, 14%) 0 0 auto; width: 22%; } .zones button:focus-visible { outline-offset: -4px !important; }
 @media (any-pointer: coarse) { .screen .zones button { pointer-events: auto; } }

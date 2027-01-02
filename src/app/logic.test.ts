@@ -12,6 +12,7 @@ import { seen, Stroke, wheel, WIDE } from './roller.ts';
 import { LAUNCH } from './launch.ts';
 import { notched, snap } from './snap.ts';
 import { readSize, SIZE } from './store.ts';
+import { startOf } from './start.ts';
 import { openZip } from './zip.ts';
 
 const day = 864e5, now = Date.now(), classics: Classic[] = JSON.parse(readFileSync(new URL('./classics.json', import.meta.url), 'utf8'));
@@ -48,6 +49,14 @@ test('highlights that overlap become one, across chapters too', () => {
 });
 test('how far through a book you are', () => {
   const c = [{ chars: 0 }, { chars: 300 }, { chars: 700 }]; assert.equal(through(c, 2, 200), .5); assert.equal(through(c, 0, 0), 0); assert.equal(through([], 0, 0), 0);
+});
+test('a book begins at its first chapter, whatever that is called, or nowhere if it cannot be told', () => {
+  const chapters = Array.from({ length: 20 }, () => ({ chars: 100 })), of = (...titles: string[]) => startOf({ chapters, toc: titles.map((title, i) => ({ title, ch: 0, off: i })) });
+  for (const one of ['CHAPTER I. Down the Rabbit-Hole', 'Chapter 1', 'CHAPTER THE FIRST', 'Chapter One', 'VOL. I CHAPTER I - SHIPWRECK']) assert.deepEqual(of('Title', 'Contents', 'PREFACE', one, 'CHAPTER II'), { ch: 0, off: 3, name: 'chapter 1' }, one);
+  assert.equal(of('Contents', 'BOOK I', 'I. The Robe', 'II. The Mill')?.off, 2); assert.equal(of('Contents', 'ACT I', 'ACT II')?.name, 'act 1'); assert.equal(of('STAVE ONE', 'STAVE TWO')?.name, 'stave 1');
+  for (const none of [['I Sing the Body', 'To You'], ['I’ll Come to You', 'II'], ['Chapter IV', 'Chapter 10'], ['The Sisters', 'Araby'], []]) assert.equal(of(...none), undefined, none.join());
+  const late = (title: string, ch: number) => startOf({ chapters, toc: [{ title, ch, off: 0 }, { title: 'II', ch, off: 9 }] }); // a story in a collection, or the notes at the back
+  assert.ok(late('Chapter I', 3) && !late('Chapter I', 4) && late('I', 1) && !late('I', 2));
 });
 test('text is readable at every light, warmth and page color', () => {
   for (const room of ['day', 'night'] as const) for (const black of [true, false]) for (let light = 0; light <= 24; light += 4) for (let warmth = 0; warmth <= 24; warmth += 6) { const c = screenColors({ light, warmth, black, room }), r = contrast(c.paper, c.ink); assert.ok(r >= 5, `${room} ${black} ${light} ${warmth}: ${r}`); }
