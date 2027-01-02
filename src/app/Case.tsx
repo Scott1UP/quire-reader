@@ -22,12 +22,12 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
   useLayoutEffect(() => draw.current(), [kind]);
   const still = useMemo(() => wheel(kind, 0), [kind]);
   useEffect(() => {
-    const e = el.current!, upright = matchMedia('(orientation: landscape) and (max-height: 500px)');
-    let held = -1, last = 0, first = 0, turned = false, frame = 0, rolledAt = -1e4, firstAcross = 0, wait = 0, stroke = new Stroke(0, 0);
+    const e = el.current!;
+    let upright = false /* which way the wheel lies. Measured as a thumb lands, since a phone that has just been turned can be late to say */, held = -1, last = 0, first = 0, turned = false, frame = 0, rolledAt = -1e4, firstAcross = 0, wait = 0, stroke = new Stroke(0, 0);
     const roll = (d: number) => { if (!d) return; turnedBy.current += d; rolledAt = performance.now(); draw.current(); };
     const go = (n: number) => { if (!n) return; turned = true; for (let i = 0; i < Math.abs(n); i++) hands.current.at(-1)?.turn(-Math.sign(n), stroke.fast); navigator.vibrate?.(4); };
-    const where = (p: PointerEvent) => (upright.matches ? p.clientY : p.clientX);
-    const across = (p: PointerEvent) => (upright.matches ? p.clientX : p.clientY);
+    const where = (p: PointerEvent) => (upright ? p.clientY : p.clientX);
+    const across = (p: PointerEvent) => (upright ? p.clientX : p.clientY);
     const rise = () => { clearTimeout(wait); delete e.dataset.press; };
     const land = () => { e.dataset.press = 'down'; navigator.vibrate?.(12); wait = window.setTimeout(rise, RESTING - SINK); };
     const sink = (p: PointerEvent, turning: boolean) => {
@@ -36,7 +36,7 @@ function Roller({ hands, kind, press }: { hands: { current: Hands[] }; kind: Cas
       if (p.pointerType === 'mouse') land(); else { e.dataset.press = 'going'; wait = window.setTimeout(land, SINK); }
     };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-    const down = (p: PointerEvent) => { if (p.button || (held >= 0 && !p.isPrimary)) { rise(); return; } rise(); /* a new first finger means the last one has lifted, whether or not the phone said so */ sink(p, frame !== 0 || performance.now() - rolledAt < 300); firstAcross = across(p); stop(); held = p.pointerId; e.setPointerCapture(held); last = first = where(p); turned = false; stroke = new Stroke(first, p.timeStamp); };
+    const down = (p: PointerEvent) => { if (p.button || (held >= 0 && !p.isPrimary && e.hasPointerCapture(held))) { rise(); return; } rise(); /* a new first finger means the last one has lifted, whether or not the phone said so. So does one that the wheel no longer has. */ upright = e.offsetHeight > e.offsetWidth; sink(p, frame !== 0 || performance.now() - rolledAt < 300); firstAcross = across(p); stop(); held = p.pointerId; e.setPointerCapture(held); last = first = where(p); turned = false; stroke = new Stroke(first, p.timeStamp); };
     const move = (p: PointerEvent) => { if (p.pointerId !== held) return; const x = where(p), d = x - last; if (Math.max(Math.abs(x - first), Math.abs(across(p) - firstAcross)) > STILL) rise(); last = x; roll(d); go(stroke.move(x, p.timeStamp)); };
     const up = (p: PointerEvent) => {
       if (p.pointerId !== held) return; held = -1;

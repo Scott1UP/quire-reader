@@ -35,15 +35,20 @@ export function onTaps(el: HTMLElement, { tap, swipe, skip = '', chosen = () => 
   return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', cancel); el.removeEventListener('mousedown', down); el.removeEventListener('click', click); };
 }
 
-/** Keeps the browser from sliding the page sideways, for those that do so whatever `touch-action` says. Leaves alone anything that scrolls sideways. */
+/**
+ * Keeps the browser from sliding the page sideways, for those that do so whatever `touch-action` says. Leaves alone anything that scrolls sideways.
+ * Beside the roller it can't slide any way at all: with the phone on its side, the roller is pulled up and down. A page that has slid
+ * all the same is put back, or touches would land beside what they are meant for.
+ */
 export function holdStill(): () => void {
   let from: { x: number; y: number } | null = null, ours: boolean | null = null;
-  const start = (e: TouchEvent) => { const t = e.touches[0]; from = e.touches.length === 1 && !(e.target as Element).closest('.cloths[data-row], input') ? { x: t.clientX, y: t.clientY } : null; ours = null; };
+  const start = (e: TouchEvent) => { const t = e.touches[0]; from = e.touches.length === 1 && !(e.target as Element).closest('.cloths[data-row], input') ? { x: t.clientX, y: t.clientY } : null; ours = (e.target as Element).closest('.chin') ? true : null; };
   const move = (e: TouchEvent) => {
     if (!from || e.touches.length > 1) return;
     if (ours === null) { const dx = Math.abs(e.touches[0].clientX - from.x), dy = Math.abs(e.touches[0].clientY - from.y); if (Math.max(dx, dy) < 4) return; ours = dx > dy; }
     if (ours && e.cancelable) e.preventDefault();
   };
-  document.addEventListener('touchstart', start, { passive: true }); document.addEventListener('touchmove', move, { passive: false });
-  return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchmove', move); };
+  const straighten = () => { if ((scrollX || scrollY) && !document.activeElement?.matches('input')) scrollTo(0, 0); }; // a keyboard moves the page on purpose
+  document.addEventListener('touchstart', start, { passive: true }); document.addEventListener('touchmove', move, { passive: false }); document.addEventListener('touchend', straighten); addEventListener('resize', straighten);
+  return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchmove', move); document.removeEventListener('touchend', straighten); removeEventListener('resize', straighten); };
 }
