@@ -7,7 +7,7 @@ import { Icon } from './icons.tsx';
 import { later, piece } from './later.tsx';
 import { markColors } from './light.ts';
 import { Paged } from './Paged.tsx';
-import { colorsOf, shellOf } from './shell.ts';
+import { colorsOf, isBlack, shellOf } from './shell.ts';
 import { Mark, ShelfBar } from './ShelfBar.tsx';
 import { bookId, buildShelf, classicId, COUNT, GUIDE, percent, STARTER, type Classic, type Entry, type Place } from './shelf.ts';
 import { holdStill } from './taps.ts';
@@ -38,13 +38,15 @@ export default function App() {
   const [view, setView] = useState<View>(() => (history.state?.at ? history.state as View : { at: 'shelf' })), [note, setNote] = useState(''), [busy, setBusy] = useState(false), [getting, setGetting] = useState(0), [picture, setPicture] = useState(loadPicture);
   const now = useRef<View['at']>(view.at), screen = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), held = useRef(new Map<string, Book>()), night = media('(prefers-color-scheme: dark)');
 
-  /** A full refresh: the whole screen goes to black and back, which clears any ghosts. `due` is for the sixth page in a book, the only time it happens if you want it rarely. */
+  /** A full refresh: the whole screen goes to black and back, which clears any ghosts. A black page isn't inverted on the way, since that would light up a dark room. `due` is for the sixth page in a book, the only time it happens if you want it rarely. */
   const often = useRef(settings.refresh); often.current = settings.refresh;
+  const black = useRef(false); black.current = isBlack(settings, night);
   const flash = useCallback((due = false) => {
     if (often.current === 'never' || (often.current === 'six' && !due)) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const e = screen.current; e?.getAnimations().forEach((a) => a.cancel());
-    e?.animate([{ filter: 'invert(1)' }, { filter: 'invert(1)', offset: .45 }, { filter: 'brightness(.25)', offset: .46 }, { filter: 'brightness(.25)', offset: .7 }, { filter: 'none', offset: .71 }, { filter: 'none' }], { duration: 230 });
+    const first = black.current ? 'brightness(0)' : 'invert(1)';
+    e?.animate([{ filter: first }, { filter: first, offset: .45 }, { filter: 'brightness(.25)', offset: .46 }, { filter: 'brightness(.25)', offset: .7 }, { filter: 'none', offset: .71 }, { filter: 'none' }], { duration: 230 });
   }, []);
   const go = useCallback((v: View, push = true) => { const same = v.at === 'case' || now.current === 'case'; setNote(''); now.current = v.at; if (push) history.pushState(v, ''); setView(v); if (!same) flash(); }, [flash]); // the screen shows the same thing while you see to its case
   const back = useCallback(() => { if (history.state?.at) history.back(); else go({ at: 'shelf' }, false); }, [go]);
