@@ -55,7 +55,11 @@ export default function App() {
   useEffect(() => { const f = (e: PopStateEvent) => go(e.state?.at ? e.state as View : { at: 'shelf' }, false); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [go]);
 
   useEffect(holdStill, []);
-  useEffect(() => keepUpToDate(() => now.current === 'shelf'), []);
+  // A new version loads the page again. That can't be while it would lose something: a file being chosen or opened, a book on its way off the shelf, or a book or photo the browser couldn't keep.
+  const adding = useRef(false), removing = useRef(0), kept = useRef<() => boolean>(() => true), updates = useRef<ReturnType<typeof keepUpToDate>>(null), from = useRef(view.at);
+  kept.current = () => !adding.current && !removing.current && [...held.current.keys()].every((id) => id === GUIDE.id) && (!picture || loadPicture() === picture);
+  useEffect(() => { const u = updates.current = keepUpToDate((leaving) => (now.current === 'shelf' || (leaving && now.current === 'book')) && kept.current()); return u.stop; }, []);
+  useEffect(() => { const was = from.current; from.current = view.at; if (view.at === 'shelf' && was !== 'shelf' && was !== 'case' && !note) updates.current?.home(); }, [view.at, note]); // the case is still on its way back from being made
   // the books a shelf starts with are listed at once, and their text is fetched after
   const coming = useRef(new Map<string, Promise<Book | undefined>>()), dropped = useRef(new Set<string>());
   const fetchStock = useCallback((id: string) => {
@@ -132,9 +136,9 @@ export default function App() {
     try { await saveBook(book); held.current.delete(book.id); void navigator.storage?.persist?.().catch(() => {}); return ''; } catch { return 'This browser couldn’t keep the book. It will be gone when you leave.'; }
   }, []);
   const add = useCallback(async (f: File | undefined) => {
-    if (!f) return; setBusy(true); setNote('Opening the book…');
+    adding.current = !!f; if (!f) return; setBusy(true); setNote('Opening the book…');
     try { const made = await (await epub()).readEpub(await f.arrayBuffer()), id = bookId(made), lost = await keep({ ...made, id, added: Date.now() }); go({ at: 'book', id }); setNote(lost); }
-    catch (e) { setNote(e instanceof Error && e.name === 'BookError' ? e.message : 'This book couldn’t be opened.'); } finally { setBusy(false); if (file.current) file.current.value = ''; }
+    catch (e) { setNote(e instanceof Error && e.name === 'BookError' ? e.message : 'This book couldn’t be opened.'); } finally { adding.current = false; setBusy(false); if (file.current) file.current.value = ''; }
   }, [go, keep]);
   const classic = async (c: Classic) => {
     const id = classicId(c.n); if (books?.some((b) => b.id === id)) { go({ at: 'book', id }); return; }
@@ -148,7 +152,7 @@ export default function App() {
   };
   const remove = (id: string) => {
     if (id === STARTER.id) { dropped.current.add(id); coming.current.delete(id); setStarted(id); }
-    void dropBook(id).catch(() => {}); held.current.delete(id); setBook(null); forget(`marks:${id}`); back();
+    removing.current++; void dropBook(id).catch(() => {}).finally(() => { removing.current--; }); held.current.delete(id); setBook(null); forget(`marks:${id}`); back();
     setBooks((b) => (b ?? []).filter((x) => x.id !== id)); setPlaces((was) => { const { [id]: _, ...rest } = was; savePlaces(rest); return rest; });
   };
   useEffect(() => { const over = (e: DragEvent) => e.preventDefault(), drop = (e: DragEvent) => { e.preventDefault(); void add(e.dataTransfer?.files[0]); }; addEventListener('dragover', over); addEventListener('drop', drop); return () => { removeEventListener('dragover', over); removeEventListener('drop', drop); }; }, [add]);
@@ -156,6 +160,7 @@ export default function App() {
   const open = (e: Entry) => go({ at: 'book', id: e.id });
   const title = (text: string) => <header className="bar"><Button className="round" onClick={back} aria-label={'from' in view && view.from ? 'Back to the guide' : 'Library'}><Icon name="left" /></Button><h1>{text}</h1></header>;
 
+  const choose = () => { const e = file.current; if (!e) return; adding.current = true; e.addEventListener('cancel', () => { adding.current = false; }, { once: true }); e.click(); };
   const pick = <input ref={file} type="file" accept=".epub,application/epub+zip" hidden onChange={(e) => void add(e.target.files?.[0])} />;
   const last = shelf[0], asleep = <section className="view"><div className="wake"><Mark /></div></section>;
   return (<>
@@ -165,7 +170,7 @@ export default function App() {
         : reading ? asleep
         : view.at === 'look' ? <section className="view">{title('Screen')}<Look lost={lost} settings={settings} change={change} reading={false} /></section>
         : view.at === 'classics' ? <section className="view">{title('Browse free classics')}<Classics lost={lost} screen={screen} has={(id) => !!books?.some((b) => b.id === id)} getting={getting} open={(c) => void classic(c)} /></section>
-        : <section className="view shelf"><ShelfBar busy={busy} add={() => file.current?.click()} go={(at) => go({ at })} />
+        : <section className="view shelf"><ShelfBar busy={busy} add={choose} go={(at) => go({ at })} />
           {!books && <div className="wake"><Mark /></div>}
           {books && last && <Paged row={76} items={[...shelf.slice(1), null]} leadHeight={204}
             lead={<Button className="now" onClick={() => open(last)}><Cover entry={last} art={art.get(last.id)} /><span><b>{last.title}</b><i>{last.author}</i>{last.pct !== null && last.at > 0 && <small>{percent(last.pct)} read</small>}<span className="button solid">{last.at ? 'Continue' : 'Start'}</span></span></Button>}
