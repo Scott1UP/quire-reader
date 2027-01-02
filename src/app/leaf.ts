@@ -1,6 +1,7 @@
 // One sheet of the screen: a chapter flowed into columns, one column to a page. The reader has two and swaps them.
 import { partIn, wordsIn, type Piece, type Span, type Stretch } from './choose.ts';
 import type { Book } from './epub.ts';
+import { setRag } from './rag.ts';
 
 export class Leaf {
   el = document.createElement('div');
@@ -23,18 +24,23 @@ export class Leaf {
   }
   private load(book: Book, ch: number) {
     this.ch = ch; this.flow.innerHTML = book.chapters[ch].html; // made from a fixed list of tags with no attributes of the book's own, see epub.ts
+    this.index();
+  }
+  private index() {
     const walk = document.createTreeWalker(this.flow, NodeFilter.SHOW_TEXT); this.texts = []; this.chars = 0; this.split = null;
     for (let n; (n = walk.nextNode());) { this.texts.push({ node: n as Text, from: this.chars }); this.chars += (n as Text).length; }
   }
+  private wipe() { Object.values(this.inks).forEach((e) => e.remove()); this.inks = {}; }
   /** The words of a stretch, from every chapter it runs through. At once, because a phone lets you copy only while it is still handling the tap. */
   static say(book: Book, s: Stretch): string {
     const out: string[] = []; for (let ch = s.ch; ch <= s.end; ch++) { const l = new Leaf(); l.load(book, ch); out.push(l.say(partIn(s, ch)!)); }
     return out.filter(Boolean).join('\n\n');
   }
-  clear() { this.urls.forEach((u) => URL.revokeObjectURL(u)); this.urls = []; this.ch = -1; this.flow.replaceChildren(); Object.values(this.inks).forEach((e) => e.remove()); this.inks = {}; this.marked = {}; }
+  clear() { this.urls.forEach((u) => URL.revokeObjectURL(u)); this.urls = []; this.ch = -1; this.flow.replaceChildren(); this.wipe(); this.marked = {}; }
 
   measure(width: number, gap: number) {
     this.flow.style.columnWidth = `${width}px`; this.flow.style.columnGap = `${gap}px`; this.stride = width + gap;
+    setRag(this.flow); this.index(); this.wipe(); // the letters are where they were in the text, but in other pieces of it
     this.pages = Math.max(1, Math.round((this.flow.scrollWidth + gap) / this.stride));
   }
   show(page: number) { this.page = Math.max(0, Math.min(this.pages - 1, page)); this.flow.style.transform = `translateX(${-this.page * this.stride}px)`; this.reach(); this.draw(); }
@@ -65,7 +71,7 @@ export class Leaf {
   private read() {
     if (!this.split) {
       this.breaks = []; let was: Element | null = null;
-      for (const { node, from } of this.texts) { const b = node.parentElement!.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, pre, figcaption, div, blockquote, section'), line = node.previousSibling?.nodeName === 'BR'; if (b !== was || line) this.breaks.push({ at: from, line: b === was }); was = b; }
+      for (const { node, from } of this.texts) { const b = node.parentElement!.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, pre, figcaption, div, blockquote, section'), line = node.previousSibling?.nodeName === 'BR' && !(node.previousSibling as Element).classList.contains('set'); if (b !== was || line) this.breaks.push({ at: from, line: b === was }); was = b; }
       this.split = wordsIn(this.texts.map((t) => t.node.data).join(''), this.breaks.map((b) => b.at));
     }
   }

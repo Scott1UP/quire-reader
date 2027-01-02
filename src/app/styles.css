@@ -128,6 +128,8 @@ html, body, .device, .screen, .chin, .bench { touch-action: none; } .look, .part
 [data-face="sans"] .flow { font-family: Atkinson, system-ui, sans-serif; font-weight: 420; }
 /* while the roller spins, the screen only has time for black and white. Nothing here may change the width of a letter, or the lines would wrap again. */
 .quick .leaf { filter: contrast(1.6); } .quick .flow { -webkit-text-stroke: .35px; } .quick .flow img { filter: grayscale(1) contrast(30); }
+/* rag.ts chooses the lines of a paragraph. Spaced letters would lose their ligatures, and only on some lines, so they are asked for. */
+.flow :is(p, li, dd, blockquote, figcaption) { text-wrap: pretty; } .flow p.set { white-space: nowrap; hyphens: none; -webkit-hyphens: none; } .flow span.set { font-feature-settings: "liga", "clig"; }
 .flow p { text-indent: 1.3em; } .flow :is(h1, h2, h3, h4, h5, h6, hr, blockquote, figure, div, section) + p, .flow p:first-child { text-indent: 0; }
 .flow :is(h1, h2, h3, h4, h5, h6) { font-weight: 620; line-height: 1.2; margin: 0 0 .9em; text-wrap: balance; hyphens: none; break-after: avoid; break-inside: avoid; } .flow h1 { font-size: 1.6em; } .flow h2 { font-size: 1.4em; } .flow h3 { font-size: 1.15em; } .flow :is(h4, h5, h6) { font-size: 1em; } .flow :not(:first-child):is(h1, h2, h3, h4, h5, h6) { margin-top: 1.4em; }
 .flow p:has(> button) { text-indent: 0; margin: .9em 0; break-inside: avoid; } .flow p:has(> button) + p { text-indent: 0; } .screen .flow button { font: 550 16px/1 Atkinson, system-ui, sans-serif; hyphens: none; touch-action: none; padding: 0 16px 0 12px; }
